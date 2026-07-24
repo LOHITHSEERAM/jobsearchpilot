@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+pilot.db
+index.html
+pilot.log
+.pytest_cache/
+chrome-profiles/
+.idea/
