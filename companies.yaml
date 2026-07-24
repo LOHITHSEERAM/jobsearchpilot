@@ -1,0 +1,29 @@
+- {name: Razorpay, ats: greenhouse, token: razorpaysoftwareprivatelimited}
+- {name: PhonePe, ats: greenhouse, token: phonepe}
+- {name: Postman, ats: greenhouse, token: postman}
+- {name: Groww, ats: greenhouse, token: groww}
+- {name: slice, ats: greenhouse, token: slice}
+- {name: Observe.AI, ats: greenhouse, token: observeai}
+- {name: Turing, ats: greenhouse, token: turing}
+- {name: HackerRank, ats: greenhouse, token: hackerrank}
+- {name: Tekion, ats: greenhouse, token: tekion}
+- {name: InMobi, ats: greenhouse, token: inmobi}
+- {name: Glance, ats: greenhouse, token: glance}
+- {name: Verse Innovation, ats: greenhouse, token: verse}
+- {name: Nanonets, ats: greenhouse, token: nanonets}
+- {name: Meesho, ats: lever, token: meesho}
+- {name: CRED, ats: lever, token: cred}
+- {name: Mindtickle, ats: lever, token: mindtickle}
+- {name: Paytm, ats: lever, token: paytm}
+- {name: Porter, ats: lever, token: porter}
+- {name: Level AI, ats: lever, token: levelai}
+- {name: Fi Money, ats: lever, token: fi}
+- {name: Fi Money, ats: lever, token: epifi}
+- {name: FamPay, ats: lever, token: fampay}
+- {name: Docsumo, ats: lever, token: docsumo}
+- {name: Dozee, ats: lever, token: dozee}
+- {name: Navi, ats: ashby, token: navi}
+- {name: Atlan, ats: ashby, token: atlan}
+- {name: Sarvam AI, ats: ashby, token: sarvam}
+- {name: Skyflow, ats: ashby, token: skyflow}
+- {name: SpotDraft, ats: ashby, token: spotdraft}
