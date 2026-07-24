@@ -68,6 +68,41 @@ def test_seniority_does_not_confuse_swe_i_with_swe_ii():
     assert not f.seniority_ok("SWE I")
 
 
+def test_seniority_accepts_roman_and_arabic_level_suffixes():
+    for title in ["SDE II - AI", "SDE III - Backend Commerce",
+                  "Site Reliability Engineer - 2", "Site Reliability Engineer 3",
+                  "Software Development Engineer III - Backend"]:
+        assert f.seniority_ok(title), title
+
+
+def test_seniority_accepts_unlevelled_engineering_titles():
+    for title in ["Software Engineer", "AI Agent Engineer",
+                  "Forward Deployed Engineer", "Backend Engineer"]:
+        assert f.seniority_ok(title), title
+
+
+def test_seniority_rejects_titles_advertising_junior_year_ranges():
+    assert not f.seniority_ok("Business Intelligence Engineer (2-4 years)")
+    assert not f.seniority_ok("Ops Engineer 2 to 5 Years")
+    assert f.seniority_ok("Site Reliability Engineer - Big Data (7 to 11 years)")
+    assert f.seniority_ok("Backend Engineer (5+ years)")
+
+
+def test_years_lower_bound_reads_the_first_number():
+    assert f.years_lower_bound("Engineer (7 to 11 years)") == 7
+    assert f.years_lower_bound("Engineer 2 to 5 Years") == 2
+    assert f.years_lower_bound("Engineer (5+ years)") == 5
+    assert f.years_lower_bound("Senior Backend Engineer") is None
+
+
+def test_function_requires_an_engineering_title():
+    for title in ["Legal Counsel", "Enterprise Account Executive",
+                  "Content Creator - Trader Channel", "Supply Chain Executive",
+                  "People and Culture Head", "Product Analyst II",
+                  "Design Builder"]:
+        assert not f.function_ok(title), title
+
+
 def test_function_rejects_non_backend_roles():
     for title in ["Senior Frontend Engineer", "Senior React Developer", "Senior Android Engineer",
                   "Senior iOS Engineer", "Senior QA Engineer", "Senior SDET",

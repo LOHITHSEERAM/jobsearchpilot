@@ -5,11 +5,12 @@ CITY_RE = re.compile(r"\b(hyderabad|secunderabad|hyd|bengaluru|bangalore|blr)\b"
 REMOTE_RE = re.compile(r"\bremote\b", re.I)
 INDIA_RE = re.compile(r"\bindia\b", re.I)
 
-SENIOR_RE = re.compile(
-    r"(\bsenior\b|\bsr\.?\b|\bstaff\b|\bprincipal\b|\blead\b"
-    r"|\bsde[\s\-]?[23]\b|\bswe[\s\-]?(?:ii|iii)\b"
-    r"|\bsoftware engineer[\s\-]?(?:ii|iii)\b"
-    r"|\bmember of technical staff\b|\bmts\b)",
+ENGINEERING_RE = re.compile(
+    r"\b(engineer|engineering|developer|programmer|sde|swe|sre|technologist)\b",
+    re.I,
+)
+YEARS_RE = re.compile(
+    r"\b(\d{1,2})\s*(?:\+|\s*(?:to|-|–)\s*\d{1,2})?\s*\+?\s*(?:yrs?|years?)\b",
     re.I,
 )
 EXCLUDE_LEVEL_RE = re.compile(
@@ -68,14 +69,22 @@ def location_ok(location):
     return bool(REMOTE_RE.search(location) and INDIA_RE.search(location))
 
 
+def years_lower_bound(title):
+    match = YEARS_RE.search(title or "")
+    return int(match.group(1)) if match else None
+
+
 def seniority_ok(title):
     if EXCLUDE_LEVEL_RE.search(title or ""):
         return False
-    return bool(SENIOR_RE.search(title or ""))
+    low = years_lower_bound(title)
+    return low is None or low >= 4
 
 
 def function_ok(title):
-    return not EXCLUDE_FUNCTION_RE.search(title or "")
+    if EXCLUDE_FUNCTION_RE.search(title or ""):
+        return False
+    return bool(ENGINEERING_RE.search(title or ""))
 
 
 def company_ok(company):
