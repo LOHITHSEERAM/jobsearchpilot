@@ -1,0 +1,62 @@
+import pytest
+
+from pilot import scorer
+
+
+def test_system_prefix_is_one_cached_block():
+    blocks = scorer.system_blocks()
+    assert len(blocks) == 1
+    assert blocks[0]["cache_control"] == {"type": "ephemeral"}
+
+
+def test_system_prefix_clears_the_2048_token_cache_minimum():
+    text = scorer.system_blocks()[0]["text"]
+    assert len(text) > 8200, (
+        f"prefix is {len(text)} chars; Opus 4.7 needs >2048 tokens (~8200 chars) "
+        "or prompt caching silently will not engage"
+    )
+
+
+def test_system_prefix_contains_profile_rubric_and_examples():
+    text = scorer.system_blocks()[0]["text"]
+    for marker in ["Kubernetes", "Kafka", "Hyderabad", "Bengaluru", "0-100", "EXAMPLE"]:
+        assert marker in text, marker
+
+
+def test_parse_response_reads_clean_json():
+    payload = '{"score": 88, "verdict": "strong", "matches": ["Kafka"], "gaps": []}'
+    assert scorer.parse_response(payload)["score"] == 88
+
+
+def test_parse_response_recovers_json_from_surrounding_prose():
+    payload = 'Here you go:\n```json\n{"score": 70, "verdict": "ok", "matches": [], "gaps": []}\n```'
+    assert scorer.parse_response(payload)["score"] == 70
+
+
+def test_parse_response_clamps_out_of_range_scores():
+    assert scorer.parse_response('{"score": 140, "verdict": "x"}')["score"] == 100
+    assert scorer.parse_response('{"score": -5, "verdict": "x"}')["score"] == 0
+
+
+def test_parse_response_defaults_missing_lists():
+    result = scorer.parse_response('{"score": 50, "verdict": "x"}')
+    assert result["matches"] == []
+    assert result["gaps"] == []
+
+
+def test_parse_response_raises_on_unparseable_text():
+    with pytest.raises(ValueError):
+        scorer.parse_response("no json here at all")
+
+
+def test_request_kwargs_omit_parameters_that_400_on_opus_4_7():
+    kwargs = scorer.request_kwargs("model-x", "a job description")
+    for banned in ("temperature", "top_p", "top_k", "thinking"):
+        assert banned not in kwargs, banned
+    assert kwargs["output_config"]["effort"] == "low"
+    assert kwargs["output_config"]["format"]["type"] == "json_schema"
+
+
+def test_request_kwargs_truncates_very_long_descriptions():
+    kwargs = scorer.request_kwargs("model-x", "x" * 100_000)
+    assert len(kwargs["messages"][0]["content"]) <= 20_000
