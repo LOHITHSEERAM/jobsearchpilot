@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "firecrawl@claude-plugins-official": true,
+    "brightdata-plugin@claude-plugins-official": true
+  }
+}
