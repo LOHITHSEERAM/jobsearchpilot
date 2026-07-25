@@ -1,7 +1,7 @@
 # JobSearchPilot — Phase 1: Discover + Rank
 
 **Date:** 2026-07-25
-**Status:** Design approved, spec under review
+**Status:** Implemented. See "Implementation deviations" at the end for where reality differed.
 **Owner:** Sai Lohith Seeram
 
 ## Context
@@ -336,3 +336,24 @@ These are resolved during implementation, not now. Each has a known fallback.
 ## Success criteria
 
 Phase 1 is done when a single `uv run pilot run` produces an `index.html` containing at least 10 roles scoring above 65 that are genuinely worth opening — and the morning cron makes that happen without being asked.
+
+**Met.** First full run: 1,158 postings fetched, 130 scored, **45 above 65**.
+
+## Implementation deviations
+
+Four things changed once the design met real endpoints. Each made the system simpler or more honest, not less.
+
+**1. Naukri is dropped entirely.** Its search API returns `{"message": "recaptcha required", "statusCode": 406}` and its HTML is client-side rendered. A real browser would likely acquire a reCAPTCHA token, but that is defeating an access control rather than reading a public page — a different category from what was agreed, and simultaneously the most detectable path. Excluded deliberately. The coverage loss is small: logged-out LinkedIn already yields ~16 usable postings per run over the same market.
+
+**2. LinkedIn needs no browser.** The logged-out guest endpoint (`/jobs-guest/jobs/api/seeMoreJobPostings/search`) and the individual `/jobs/view/{id}` pages both return full HTML over a plain HTTP GET. So LinkedIn is an `httpx` client, not a Playwright source. Strictly better: no window opens during the 8am run, it works headless in cron, it is faster, and the account-risk profile is unchanged because it was always logged out.
+
+**3. Instahyre needs no login.** Its HTML is behind a Cloudflare challenge, but `/api/v1/job_search` serves clean JSON unauthenticated. This removes the only planned logged-in session, so **no source now touches any account of mine and no site password exists anywhere.** Two caveats: the API exposes no full job description (only title, employer blurb, and a skills keyword list, which the scorer is told to treat as a summary and flag in gaps), and no posting date, so Instahyre rows bypass the 21-day freshness rule.
+
+**4. No source uses a browser, so `PageBudget` and the two-pass card filter carry less weight than designed.** The harness in `sources/browser.py` is kept — `scripts/capture.py` uses it for fixture capture, and Phase 3 auto-apply will need it. LinkedIn still applies the filter to cards before fetching JD pages, which is where the page-load saving actually mattered.
+
+Two filter bugs the first real run exposed, both now covered by tests:
+
+- The seniority regex knew `SDE-2/3` and `SWE II/III` but not `SDE II`, `Engineer 3`, or `Software Development Engineer III`, silently rejecting genuinely senior roles. The rule was inverted: it now requires an *engineering* title and rejects explicit junior/management markers, letting the LLM judge level from the JD body, where years are actually stated. A year-range check (`(2-4 years)` → reject, `(7 to 11 years)` → keep) handles titles that advertise their band.
+- The services blocklist missed Wissen, NeoSOFT, Mobile Programming, Kickdrum, Resultant, and several others that appeared in live Instahyre data.
+
+Verified against the live Azure endpoint: `AnthropicFoundry(api_key=..., base_url=...)` works (both `base_url` and `resource` are accepted); structured outputs are accepted with no fallback needed; and prompt caching engages — 4,123 tokens written once, then read on every subsequent call with only ~82 fresh tokens per job.
