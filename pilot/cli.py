@@ -40,7 +40,7 @@ def load_companies(path=COMPANIES):
     return rows
 
 
-def cmd_fetch(conn, companies, use_browser=True, log=log):
+def cmd_fetch(conn, companies, use_sites=True, log=log):
     collected = []
     for row in companies:
         try:
@@ -48,8 +48,8 @@ def cmd_fetch(conn, companies, use_browser=True, log=log):
         except Exception as error:
             log(f"  {row['name']}: {error}")
 
-    if use_browser:
-        for name, fetch in sources.BROWSER.items():
+    if use_sites:
+        for name, fetch in sources.SITES.items():
             try:
                 found = fetch()
                 collected.extend(found)
@@ -111,16 +111,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="pilot")
     parser.add_argument("command",
                         choices=["fetch", "filter", "score", "render", "run"])
-    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--no-sites", action="store_true",
+                        help="skip linkedin, naukri, instahyre; ats boards only")
     args = parser.parse_args(argv)
 
     load_env()
     min_score = int(os.getenv("PILOT_MIN_SCORE", "65"))
     conn = db.connect()
-    use_browser = not args.no_browser
+    use_sites = not args.no_sites
 
     if args.command == "fetch":
-        cmd_fetch(conn, load_companies(), use_browser=use_browser)
+        cmd_fetch(conn, load_companies(), use_sites=use_sites)
     elif args.command == "filter":
         cmd_filter(conn)
     elif args.command == "score":
@@ -128,7 +129,7 @@ def main(argv=None):
     elif args.command == "render":
         cmd_render(conn, min_score=min_score)
     else:
-        cmd_fetch(conn, load_companies(), use_browser=use_browser)
+        cmd_fetch(conn, load_companies(), use_sites=use_sites)
         cmd_score(conn)
         cmd_render(conn, min_score=min_score)
     return 0

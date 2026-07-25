@@ -1,4 +1,4 @@
-from . import ashby, greenhouse, lever
+from . import ashby, greenhouse, lever, linkedin
 
 ATS = {
     "greenhouse": greenhouse.fetch,
@@ -6,4 +6,6 @@ ATS = {
     "ashby": ashby.fetch,
 }
 
-BROWSER = {}
+SITES = {
+    "linkedin": linkedin.fetch,
+}

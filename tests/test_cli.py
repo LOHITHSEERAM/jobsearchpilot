@@ -56,5 +56,5 @@ def test_fetch_survives_a_failing_source(monkeypatch):
         {"name": "Broken", "ats": "greenhouse", "token": "boom"},
         {"name": "Razorpay", "ats": "greenhouse", "token": "rzp"},
     ]
-    added = cli.cmd_fetch(conn, companies, use_browser=False, log=lambda *a: None)
+    added = cli.cmd_fetch(conn, companies, use_sites=False, log=lambda *a: None)
     assert added == 1
