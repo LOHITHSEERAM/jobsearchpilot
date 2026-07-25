@@ -39,6 +39,9 @@ SERVICE_COMPANIES = {
     "happiest minds", "sonata", "cybage", "quest global", "igate", "syntel",
     "randstad", "adecco", "collabera", "insight global", "robert half",
     "michael page", "abc consultants", "teamlease", "quess",
+    "wissen", "neosoft", "mobile programming", "kickdrum", "resultant",
+    "gspann", "damco", "iris software", "brillio", "incedo", "xebia",
+    "globallogic", "luxoft", "epam", "thoughtworks", "infogain",
 }
 
 COMPANY_SUFFIXES = re.compile(

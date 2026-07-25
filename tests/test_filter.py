@@ -125,8 +125,16 @@ def test_company_blocklist_catches_service_firms():
         assert not f.company_ok(name), name
 
 
+def test_company_blocklist_catches_staffing_firms_seen_in_real_data():
+    for name in ["Wissen Technology", "NeoSOFT Technologies", "Mobile Programming",
+                 "Kickdrum", "Resultant", "GSPANN", "Brillio", "Xebia", "EPAM Systems"]:
+        assert not f.company_ok(name), name
+
+
 def test_company_allows_product_companies():
-    for name in ["Razorpay", "PhonePe", "Postman", "Zerodha", "Freshworks", "Meesho"]:
+    for name in ["Razorpay", "PhonePe", "Postman", "Zerodha", "Freshworks", "Meesho",
+                 "Zluri", "Hiver", "yellow.ai", "Tide", "Toast", "Rakuten",
+                 "Capital One", "IDFC First Bank", "Jio Platforms Limited"]:
         assert f.company_ok(name), name
 
 
