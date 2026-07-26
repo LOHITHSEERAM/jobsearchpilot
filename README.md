@@ -8,16 +8,58 @@ scored against my profile by Claude.
     uv sync
     cp .env.example .env          # fill in AZURE_ANTHROPIC_API_KEY
     uv run pilot run
-    open index.html
+    uv run pilot serve
 
 ## Commands
 
-    uv run pilot run              # fetch, score, render — what cron calls
+    uv run pilot serve            # review and track at localhost:8765 — the daily driver
+    uv run pilot run              # fetch, score, render, notify — what cron calls
     uv run pilot fetch            # pull from all sources into pilot.db
     uv run pilot fetch --no-sites # ats boards only, skip linkedin/instahyre
     uv run pilot filter           # inspect the funnel, writes nothing
     uv run pilot score            # score everything unscored that passes the filter
-    uv run pilot render           # rewrite index.html from existing scores
+    uv run pilot render           # rewrite the static index.html from existing scores
+
+## Review and track
+
+`pilot serve` is the interactive surface. It binds `127.0.0.1` only, renders live from
+SQLite, and persists every click immediately.
+
+    j  k     move between cards
+    a        approve
+    s        skip
+    o        open the posting in a new tab
+    space    expand the stored job description
+
+Statuses are `approved`, `applied`, `interviewing`, `offer`, `skipped`, and `closed`.
+A job with no decision row is new, which is why nothing needed backfilling. Approve and
+skip clear the review queue; everything else is set from the dropdown on the card, and
+the note field next to it saves on blur.
+
+Marking a job `applied` stamps the date and sets the next action seven days out. When
+that date arrives the card carries a nudge badge and the 8am notification counts it.
+
+Skipped and closed jobs never reappear, and they stop being re-scored when the employer
+edits the posting. Decisions survive re-scoring: a company fixing a typo cannot erase
+that an application went in.
+
+`index.html` is still written by cron so there is something to read without a server
+running. It shows the same three sections with the controls omitted.
+
+### The feedback loop
+
+Your twenty most recent approve and skip calls are appended to the scorer's cached
+system prefix as evidence of taste, so ranking adapts over the search. Two caveats worth
+knowing:
+
+- The prefix changes on any day your decisions changed, so that day pays one cache write
+  before the rest of the day's jobs read from cache.
+- Twenty skips is enough for the model to turn a mood into a rule. `pilot score` prints
+  exactly what it is sending, and `PILOT_FEEDBACK=0` turns the block off entirely.
+
+There is no authentication. The server rejects non-JSON posts and foreign `Origin`
+headers, which stops a stray browser tab from scrambling the tracker, but it is not a
+boundary against anything with shell access to this machine.
 
 ## Sources
 
@@ -35,7 +77,9 @@ reading a public page, so it is deliberately excluded.
 
 - `companies.yaml` — the ATS boards to poll. This file is the breadth of the funnel;
   edit it freely. Regenerate candidates with `uv run python scripts/probe_boards.py`.
-- `PILOT_MIN_SCORE` — threshold for the top section of the page. Default 65.
+- `PILOT_MIN_SCORE` — threshold for the review queue. Default 65.
+- `PILOT_PORT` — port for `pilot serve`. Default 8765, or `--port`.
+- `PILOT_FEEDBACK` — `0` to stop feeding decisions back into scoring.
 - `PILOT_PROVIDER` — `azure` or `anthropic`.
 - Filter rules live in `pilot/filter.py`. The service-company blocklist and the
   location, seniority, and function regexes are all there.
@@ -64,14 +108,16 @@ The Azure key was pasted into a chat transcript during design. Rotate it.
     launchctl load ~/Library/LaunchAgents/com.seeram.jobsearchpilot.plist
 
 Runs `pilot run` daily at 08:00, logging to `pilot.log`. Nothing opens a window —
-every source is an HTTP client.
+every source is an HTTP client. It finishes with a macOS notification summarising what
+is waiting, and stays silent when there is nothing to review and nothing due.
 
 ## Tests
 
     uv run pytest
 
-91 tests. No network, no browser. Source parsers run against recorded fixtures in
-`tests/fixtures/`; when a site changes its response shape, those tests fail loudly.
+150 tests. No network, no browser, no sockets. Source parsers run against recorded
+fixtures in `tests/fixtures/`; when a site changes its response shape, those tests fail
+loudly. The server is tested by driving its handler directly.
 
 `pilot/sources/browser.py` and `scripts/capture.py` are a Playwright harness kept for
 capturing fixtures and for Phase 3 (auto-apply to ATS forms). No source uses a browser

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from . import db, decisions, filter as rules, render, scorer, sources
+from . import db, decisions, filter as rules, notify, render, scorer, server, sources
 from .models import Job
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -120,12 +120,37 @@ def cmd_render(conn, target=INDEX, min_score=65, log=log):
     return sum(len(v) for v in parts.values())
 
 
+def summary(counts):
+    parts = [f"{counts['review']} to review"]
+    if counts.get("new_today"):
+        parts.append(f"{counts['new_today']} new")
+    if counts.get("nudge"):
+        parts.append(f"{counts['nudge']} need a nudge")
+    return " · ".join(parts)
+
+
+def maybe_notify(conn, min_score, log=log):
+    counts = decisions.counts(conn, min_score)
+    if not counts["review"] and not counts["nudge"]:
+        return False
+    text = summary(counts)
+    log(f"notify: {text}")
+    return notify.send("JobSearchPilot", text)
+
+
+def cmd_serve(conn, min_score, port=None, open_browser=True):
+    server.serve(conn, min_score,
+                 port=int(port or os.getenv("PILOT_PORT", "8765")),
+                 open_browser=open_browser)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pilot")
     parser.add_argument("command",
-                        choices=["fetch", "filter", "score", "render", "run"])
+                        choices=["fetch", "filter", "score", "render", "run", "serve"])
     parser.add_argument("--no-sites", action="store_true",
-                        help="skip linkedin, naukri, instahyre; ats boards only")
+                        help="skip linkedin, instahyre; ats boards only")
+    parser.add_argument("--port", type=int, help="port for serve, default 8765")
     args = parser.parse_args(argv)
 
     load_env()
@@ -141,10 +166,13 @@ def main(argv=None):
         cmd_score(conn)
     elif args.command == "render":
         cmd_render(conn, min_score=min_score)
+    elif args.command == "serve":
+        cmd_serve(conn, min_score, port=args.port)
     else:
         cmd_fetch(conn, load_companies(), use_sites=use_sites)
         cmd_score(conn)
         cmd_render(conn, min_score=min_score)
+        maybe_notify(conn, min_score)
     return 0
 
 
