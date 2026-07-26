@@ -59,6 +59,51 @@ def test_root_returns_the_page(ctx):
     assert b"Razorpay" in body
 
 
+def test_root_accepts_a_view_query(ctx):
+    _, _, handler = ctx
+    status, body = Call(handler, "GET", "/?view=review").run()
+    assert status == 200
+    assert b'id="review"' in body
+    assert b'id="pipeline"' not in body
+
+
+def test_approved_view_shows_only_approved(ctx):
+    conn, job_id, handler = ctx
+    decisions.set_status(conn, job_id, "approved")
+    status, body = Call(handler, "GET", "/?view=approved").run()
+    assert status == 200
+    assert b"Razorpay" in body
+    assert b'id="review"' not in body
+
+
+def test_approved_view_is_empty_before_any_approval(ctx):
+    _, _, handler = ctx
+    status, body = Call(handler, "GET", "/?view=approved").run()
+    assert status == 200
+    assert b"Razorpay" not in body
+
+
+def test_skipped_view_shows_skipped(ctx):
+    conn, job_id, handler = ctx
+    decisions.set_status(conn, job_id, "skipped")
+    _, body = Call(handler, "GET", "/?view=skipped").run()
+    assert b"Razorpay" in body
+
+
+def test_unknown_view_falls_back_to_everything(ctx):
+    _, _, handler = ctx
+    _, body = Call(handler, "GET", "/?view=nonsense").run()
+    assert b'id="review"' in body
+    assert b'id="pipeline"' in body
+
+
+def test_view_helper_maps_names_to_rows(ctx):
+    conn, job_id, handler = ctx
+    decisions.set_status(conn, job_id, "applied")
+    assert len(server.view_sections(conn, 65, "applied")["pipeline"]) == 1
+    assert server.view_sections(conn, 65, "approved")["pipeline"] == []
+
+
 def test_decide_persists_and_returns_counts(ctx):
     conn, job_id, handler = ctx
     status, body = decide(handler, {"job_id": job_id, "status": "approved"})

@@ -1,10 +1,27 @@
 import json
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
 
 from . import decisions, render
 
 HOST = "127.0.0.1"
+
+
+def view_sections(conn, min_score, view):
+    statuses = render.VIEWS.get(view, (None, None))[1]
+    if statuses:
+        return {"review": [], "pipeline": decisions.by_status(conn, statuses),
+                "below": []}
+    if view == "review":
+        return {"review": decisions.review_queue(conn, min_score),
+                "pipeline": [], "below": []}
+    if view == "below":
+        return {"review": [], "pipeline": [],
+                "below": decisions.below_threshold(conn, min_score)}
+    return {"review": decisions.review_queue(conn, min_score),
+            "pipeline": decisions.pipeline(conn),
+            "below": decisions.below_threshold(conn, min_score)}
 
 
 def origin_ok(origin, port):
@@ -39,10 +56,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
-            if self.path == "/":
-                return self.reply(200, self.render_page(), "text/html; charset=utf-8")
-            if self.path.startswith("/jd/"):
-                return self.send_jd(self.path[4:])
+            parsed = urlparse(self.path)
+            if parsed.path == "/":
+                view = (parse_qs(parsed.query).get("view") or ["all"])[0]
+                return self.reply(200, self.render_page(view),
+                                  "text/html; charset=utf-8")
+            if parsed.path.startswith("/jd/"):
+                return self.send_jd(parsed.path[4:])
             return self.error(404, "not found")
         except Exception as failure:
             return self.crash(failure)
@@ -65,14 +85,13 @@ class Handler(BaseHTTPRequestHandler):
         print(f"server error: {failure!r}", flush=True)
         return self.error(500, str(failure))
 
-    def render_page(self):
+    def render_page(self, view="all"):
         return render.page(
-            {"review": decisions.review_queue(self.conn, self.min_score),
-             "pipeline": decisions.pipeline(self.conn),
-             "below": decisions.below_threshold(self.conn, self.min_score)},
+            view_sections(self.conn, self.min_score, view),
             decisions.counts(self.conn, self.min_score),
             self.min_score,
             interactive=True,
+            view=view,
         )
 
     def job(self, raw):

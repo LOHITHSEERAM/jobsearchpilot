@@ -15,10 +15,10 @@ def row(**kw):
     return base
 
 
-def page(review=(), pipeline=(), below=(), interactive=True):
+def page(review=(), pipeline=(), below=(), interactive=True, view="all"):
     sections = {"review": list(review), "pipeline": list(pipeline),
                 "below": list(below)}
-    return render.page(sections, COUNTS, 65, interactive=interactive)
+    return render.page(sections, COUNTS, 65, interactive=interactive, view=view)
 
 
 def test_page_is_self_contained():
@@ -108,6 +108,58 @@ def test_undecided_cards_carry_no_state_node_so_the_script_removes_them():
 def test_pipeline_cards_expose_the_state_node_the_script_updates():
     html = page(pipeline=[row(id=2, status="applied")])
     assert "chip state" in html
+
+
+def test_nav_links_every_view_with_counts():
+    html = page(review=[row()])
+    for target in ("?view=all", "?view=review", "?view=approved",
+                   "?view=applied", "?view=skipped", "?view=below"):
+        assert target in html, target
+    assert "approved (5)" in html
+    assert "review (12)" in html
+
+
+def test_nav_marks_the_current_view():
+    assert 'class="nav-on"' in page(view="approved")
+
+
+def test_pipeline_renders_before_review_in_the_default_view():
+    html = page(review=[row(id=1)], pipeline=[row(id=2, status="applied")])
+    assert html.index('id="pipeline"') < html.index('id="review"')
+
+
+def test_a_filtered_view_drops_the_other_sections():
+    html = page(review=[row(id=1)], pipeline=[row(id=2, status="applied")],
+                view="approved")
+    assert 'id="review"' not in html
+    assert 'id="below"' not in html
+    assert 'id="pipeline"' in html
+
+
+def test_review_view_shows_only_the_queue():
+    html = page(review=[row(id=1)], pipeline=[row(id=2, status="applied")],
+                view="review")
+    assert 'id="review"' in html
+    assert 'id="pipeline"' not in html
+
+
+def test_filtered_view_heading_names_the_status():
+    assert "Approved" in page(pipeline=[row(status="approved")], view="approved")
+    assert "Skipped" in page(pipeline=[row(status="skipped")], view="skipped")
+
+
+def test_unknown_view_falls_back_to_all():
+    html = page(review=[row(id=1)], pipeline=[row(id=2, status="applied")],
+                view="nonsense")
+    assert 'id="review"' in html
+    assert 'id="pipeline"' in html
+
+
+def test_static_page_uses_anchors_because_query_views_need_the_server():
+    html = page(review=[row()], interactive=False)
+    assert "?view=" not in html
+    assert 'href="#review"' in html
+    assert 'href="#pipeline"' in html
 
 
 def test_below_threshold_section_is_labelled_and_counted():

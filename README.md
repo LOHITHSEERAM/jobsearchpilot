@@ -31,6 +31,23 @@ SQLite, and persists every click immediately.
     o        open the posting in a new tab
     space    expand the stored job description
 
+### Views
+
+The nav bar at the top filters the page. With 188 tracked cards, scrolling is not a
+navigation strategy.
+
+| URL | Shows |
+|---|---|
+| `/` | Pipeline first, then the review queue, then below-threshold |
+| `/?view=approved` | Approved but not yet applied |
+| `/?view=applied` | Applied, interviewing, offer |
+| `/?view=review` | Just the undecided queue |
+| `/?view=skipped` | Skipped and closed |
+| `/?view=below` | Below the score threshold |
+
+An unrecognised `view` falls back to everything. The static `index.html` uses anchor
+links instead, since query filtering needs the server.
+
 Statuses are `approved`, `applied`, `interviewing`, `offer`, `skipped`, and `closed`.
 A job with no decision row is new, which is why nothing needed backfilling. Approve and
 skip clear the review queue; everything else is set from the dropdown on the card, and
@@ -115,7 +132,7 @@ is waiting, and stays silent when there is nothing to review and nothing due.
 
     uv run pytest
 
-150 tests. No network, no browser, no sockets. Source parsers run against recorded
+170 tests. No network, no browser, no sockets. Source parsers run against recorded
 fixtures in `tests/fixtures/`; when a site changes its response shape, those tests fail
 loudly. The server is tested by driving its handler directly.
 

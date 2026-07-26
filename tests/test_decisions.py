@@ -136,6 +136,40 @@ def test_counts_summarise_the_funnel(conn):
     assert got["nudge"] == 1
 
 
+def test_by_status_filters_to_the_asked_for_statuses(conn):
+    approved = make(conn, source_id="1")
+    applied = make(conn, source_id="2", company="Beta")
+    skipped = make(conn, source_id="3", company="Gamma")
+    for job_id in (approved, applied, skipped):
+        scored(conn, job_id, 80)
+    decisions.set_status(conn, approved, "approved")
+    decisions.set_status(conn, applied, "applied")
+    decisions.set_status(conn, skipped, "skipped")
+
+    assert [r["id"] for r in decisions.by_status(conn, ("approved",))] == [approved]
+    assert [r["id"] for r in decisions.by_status(conn, ("skipped",))] == [skipped]
+    got = {r["id"] for r in decisions.by_status(conn, ("approved", "applied"))}
+    assert got == {approved, applied}
+
+
+def test_by_status_returns_nothing_for_an_empty_status_set(conn):
+    job_id = make(conn)
+    scored(conn, job_id, 80)
+    decisions.set_status(conn, job_id, "approved")
+    assert decisions.by_status(conn, ()) == []
+
+
+def test_by_status_carries_score_and_decision_fields(conn):
+    job_id = make(conn)
+    scored(conn, job_id, 88)
+    decisions.set_status(conn, job_id, "applied", note="referral")
+    row = decisions.by_status(conn, ("applied",))[0]
+    assert row["score"] == 88
+    assert row["status"] == "applied"
+    assert row["note"] == "referral"
+    assert row["matches"] == ["m"]
+
+
 def test_decision_survives_a_jd_change_and_rescore(conn):
     job = Job(source="greenhouse", source_id="1", company="Razorpay",
               title="Senior Backend Engineer", url="https://x/1",

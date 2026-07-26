@@ -85,6 +85,18 @@ def pipeline(conn):
     return [_decode(r) for r in rows]
 
 
+def by_status(conn, statuses):
+    if not statuses:
+        return []
+    marks = ",".join("?" * len(statuses))
+    rows = conn.execute(
+        f"{SELECT} WHERE d.status IN ({marks})"
+        " ORDER BY d.next_action_at IS NULL, d.next_action_at, s.score DESC",
+        tuple(statuses)
+    ).fetchall()
+    return [_decode(r) for r in rows]
+
+
 def nudges(conn, today=None):
     stamp = (today or date.today()).isoformat()
     marks = ",".join("?" * len(ACTIVE))
