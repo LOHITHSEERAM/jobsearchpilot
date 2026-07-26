@@ -1,53 +1,109 @@
 from pilot import render
 
-ROWS = [
-    {"id": 1, "score": 92, "title": "Senior Backend Engineer", "company": "Razorpay",
-     "location": "Bengaluru", "source": "greenhouse", "posted_at": "2026-07-23",
-     "url": "https://example.com/1", "verdict": "Strong fit",
-     "matches": ["Kafka at scale"], "gaps": [], "first_seen_at": "2026-07-25T08:00:00+00:00"},
-    {"id": 2, "score": 40, "title": "Backend Engineer", "company": "Acme",
-     "location": "Hyderabad", "source": "lever", "posted_at": "2026-07-10",
-     "url": "https://example.com/2", "verdict": "CRUD heavy",
-     "matches": [], "gaps": ["no scale signal"], "first_seen_at": "2026-07-20T08:00:00+00:00"},
-]
-COUNTS = {"total": 200, "scored": 2, "new_today": 1}
+TODAY = "2026-07-26"
+COUNTS = {"total": 100, "scored": 50, "new_today": 9, "review": 12,
+          "approved": 5, "applied": 3, "skipped": 4, "nudge": 2}
+
+
+def row(**kw):
+    base = dict(id=1, title="Senior Backend Engineer", company="Razorpay",
+                location="Bengaluru", source="greenhouse", posted_at="2026-07-20",
+                url="https://example.com/1", score=88, verdict="Strong fit",
+                matches=["Kafka at scale"], gaps=["Go-first"], status="new",
+                note=None, next_action_at=None, first_seen_at="2026-07-20T08:00:00+00:00")
+    base.update(kw)
+    return base
+
+
+def page(review=(), pipeline=(), below=(), interactive=True):
+    sections = {"review": list(review), "pipeline": list(pipeline),
+                "below": list(below)}
+    return render.page(sections, COUNTS, 65, interactive=interactive)
 
 
 def test_page_is_self_contained():
-    html = render.page(ROWS, COUNTS, 65)
+    html = page(review=[row()])
     assert "<style>" in html
     assert "http://" not in html.split("<style>")[1].split("</style>")[0]
     assert "<script src=" not in html
 
 
-def test_page_shows_high_scorers_above_the_fold():
-    html = render.page(ROWS, COUNTS, 65)
-    top, below = html.split("below-threshold")
-    assert "Razorpay" in top
-    assert "Acme" not in top
+def test_review_cards_carry_actions_when_interactive():
+    html = page(review=[row()])
+    assert 'data-job="1"' in html
+    assert 'data-action="approved"' in html
+    assert 'data-action="skipped"' in html
 
 
-def test_page_includes_apply_links():
-    html = render.page(ROWS, COUNTS, 65)
-    assert 'href="https://example.com/1"' in html
+def test_static_page_has_no_action_buttons_or_script():
+    html = page(review=[row()], interactive=False)
+    assert 'data-action="approved"' not in html
+    assert "<script>" not in html
+    assert "Open posting" in html
+
+
+def test_pipeline_section_shows_status_and_note():
+    html = page(pipeline=[row(id=2, status="applied", note="referral via Anil",
+                              next_action_at="2099-01-01")])
+    assert "referral via Anil" in html
+    assert 'value="interviewing"' in html
+
+
+def test_due_next_action_gets_a_nudge_badge():
+    html = page(pipeline=[row(id=3, status="applied", next_action_at="2026-07-01")])
+    assert "chip nudge" in html
+
+
+def test_future_next_action_has_no_nudge_badge():
+    html = page(pipeline=[row(id=4, status="applied", next_action_at="2099-01-01")])
+    assert "chip nudge" not in html
+
+
+def test_score_verdict_and_meta_render():
+    html = page(review=[row()])
+    assert "88" in html
+    assert "Bengaluru" in html
+    assert "greenhouse" in html
+    assert "Strong fit" in html
+
+
+def test_matches_and_gaps_render_as_chips():
+    html = page(review=[row()])
+    assert "Kafka at scale" in html
+    assert "Go-first" in html
+
+
+def test_new_badge_marks_todays_arrivals():
+    assert "chip new" in page(review=[row(first_seen_at=render.today())])
+    assert "chip new" not in page(review=[row(first_seen_at="2020-01-01")])
+
+
+def test_page_includes_posting_links():
+    assert 'href="https://example.com/1"' in page(review=[row()])
+
+
+def test_counts_render_in_the_header():
+    html = page()
+    assert "12 to review" in html
+    assert "2 need a nudge" in html
+
+
+def test_empty_sections_say_so():
+    html = page()
+    assert "Nothing new to review" in html
+    assert "No live applications yet" in html
+
+
+def test_below_threshold_section_is_labelled_and_counted():
+    html = page(below=[row(id=9, score=40), row(id=10, score=30)])
+    assert "below-threshold" in html
+    assert "Below 65 (2)" in html
 
 
 def test_page_escapes_html_in_untrusted_fields():
-    rows = [dict(ROWS[0], company="<script>alert(1)</script>")]
-    html = render.page(rows, COUNTS, 65)
+    html = page(review=[row(company="<script>alert(1)</script>")])
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;" in html
-
-
-def test_page_renders_matches_and_gaps_as_chips():
-    html = render.page(ROWS, COUNTS, 65)
-    assert "Kafka at scale" in html
-    assert "no scale signal" in html
-
-
-def test_page_handles_no_results():
-    html = render.page([], {"total": 0, "scored": 0, "new_today": 0}, 65)
-    assert "No roles" in html
 
 
 def test_write_is_atomic(tmp_path):

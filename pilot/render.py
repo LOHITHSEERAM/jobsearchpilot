@@ -3,20 +3,28 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
+from .decisions import STATUSES
+
 STYLE = """
 :root { color-scheme: light dark; --bg:#fbfaf7; --fg:#1a1a1a; --muted:#6b6b6b;
-        --card:#fff; --line:#e6e3dc; --accent:#b4541f; }
+        --card:#fff; --line:#e6e3dc; --accent:#b4541f; --ok:#2f6f43; --warn:#a8341f; }
 @media (prefers-color-scheme: dark) {
   :root { --bg:#16150f; --fg:#ece9e2; --muted:#9a968c; --card:#1f1e17;
-          --line:#332f26; --accent:#e08a4a; } }
+          --line:#332f26; --accent:#e08a4a; --ok:#6cbf85; --warn:#e2705a; } }
 * { box-sizing: border-box; }
-body { margin:0; padding:2rem 1rem 4rem; background:var(--bg); color:var(--fg);
+body { margin:0; padding:2rem 1rem 6rem; background:var(--bg); color:var(--fg);
        font:16px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
-main { max-width: 60rem; margin: 0 auto; }
+main { max-width: 62rem; margin: 0 auto; }
 h1 { font-size:1.5rem; margin:0 0 .25rem; }
-.counts { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+.counts { color:var(--muted); font-size:.9rem; margin-bottom:.5rem; }
+.hint { color:var(--muted); font-size:.8rem; margin-bottom:2rem; }
+kbd { font:inherit; font-size:.78rem; border:1px solid var(--line); border-radius:4px;
+      padding:0 .3rem; background:var(--card); }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
-        padding:1rem 1.25rem; margin-bottom:.75rem; display:flex; gap:1.25rem; }
+        padding:1rem 1.25rem; margin-bottom:.75rem; display:flex; gap:1.25rem;
+        scroll-margin-top:1rem; }
+.card.selected { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.card.leaving { opacity:.25; }
 .score { font-size:1.6rem; font-weight:700; color:var(--accent); min-width:3rem;
          text-align:right; font-variant-numeric: tabular-nums; }
 .body { flex:1; min-width:0; }
@@ -27,68 +35,215 @@ h1 { font-size:1.5rem; margin:0 0 .25rem; }
 .chip { font-size:.78rem; padding:.15rem .5rem; border-radius:99px;
         border:1px solid var(--line); }
 .chip.gap { color:var(--muted); }
-.new { background:var(--accent); color:#fff; border-color:var(--accent); }
+.chip.new { background:var(--accent); color:#fff; border-color:var(--accent); }
+.chip.nudge { background:var(--warn); color:#fff; border-color:var(--warn); }
+.chip.state { color:var(--ok); border-color:var(--ok); }
+.actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center;
+           margin-top:.6rem; }
+button, select, input { font:inherit; font-size:.85rem; color:var(--fg);
+        background:var(--card); border:1px solid var(--line); border-radius:6px;
+        padding:.3rem .6rem; }
+button { cursor:pointer; }
+button:hover { border-color:var(--accent); color:var(--accent); }
+input.note { flex:1; min-width:10rem; }
 a.apply { display:inline-block; font-size:.85rem; font-weight:600;
           color:var(--accent); text-decoration:none; }
 a.apply:hover { text-decoration:underline; }
+.jd { display:none; white-space:pre-wrap; font-size:.85rem; color:var(--muted);
+      border-top:1px solid var(--line); margin-top:.7rem; padding-top:.7rem;
+      max-height:22rem; overflow-y:auto; }
+.jd.open { display:block; }
 h2 { font-size:1rem; color:var(--muted); margin:2.5rem 0 .75rem;
      border-top:1px solid var(--line); padding-top:1.5rem; }
-.empty { color:var(--muted); padding:3rem 0; text-align:center; }
+.empty { color:var(--muted); padding:2rem 0; text-align:center; }
 """
 
+SCRIPT = """
+let cards = [];
+let at = -1;
 
-def _chips(row, today):
+function collect() {
+  cards = [...document.querySelectorAll('.card:not(.leaving)')];
+  if (at >= cards.length) at = cards.length - 1;
+}
+
+function select(next) {
+  collect();
+  if (!cards.length) return;
+  at = Math.max(0, Math.min(next, cards.length - 1));
+  cards.forEach(c => c.classList.remove('selected'));
+  cards[at].classList.add('selected');
+  cards[at].scrollIntoView({block: 'nearest'});
+}
+
+function current() {
+  if (at < 0) select(0);
+  return cards[at];
+}
+
+async function decide(card, status, extra) {
+  const body = Object.assign({job_id: +card.dataset.job, status}, extra || {});
+  const res = await fetch('/decide', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) { alert('failed: ' + res.status); return; }
+  const data = await res.json();
+  document.querySelector('.counts').textContent = data.line;
+  if (card.closest('#review')) {
+    card.classList.add('leaving');
+    setTimeout(() => { card.remove(); select(at); }, 150);
+  } else {
+    card.querySelector('.state').textContent = status;
+  }
+}
+
+async function toggleJd(card) {
+  const box = card.querySelector('.jd');
+  if (box.classList.contains('open')) { box.classList.remove('open'); return; }
+  if (!box.dataset.loaded) {
+    const res = await fetch('/jd/' + card.dataset.job);
+    const data = await res.json();
+    box.textContent = data.jd_text || 'No description stored for this listing.';
+    box.dataset.loaded = '1';
+  }
+  box.classList.add('open');
+}
+
+document.addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  if (e.target.dataset.action) { decide(card, e.target.dataset.action); return; }
+  if (e.target.classList.contains('jd-toggle')) { toggleJd(card); return; }
+  collect();
+  at = cards.indexOf(card);
+  cards.forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+});
+
+document.addEventListener('change', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  if (e.target.tagName === 'SELECT') decide(card, e.target.value);
+  if (e.target.classList.contains('note'))
+    decide(card, card.querySelector('select').value, {note: e.target.value});
+});
+
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const keys = {j: 1, k: -1};
+  if (e.key in keys) { e.preventDefault(); select(at + keys[e.key]); return; }
+  const card = current();
+  if (!card) return;
+  if (e.key === 'a') { e.preventDefault(); decide(card, 'approved'); }
+  if (e.key === 's') { e.preventDefault(); decide(card, 'skipped'); }
+  if (e.key === 'o') { e.preventDefault(); window.open(card.dataset.url, '_blank'); }
+  if (e.key === ' ') { e.preventDefault(); toggleJd(card); }
+});
+
+select(0);
+"""
+
+HINT = ('<p class="hint"><kbd>j</kbd> <kbd>k</kbd> move · <kbd>a</kbd> approve · '
+        '<kbd>s</kbd> skip · <kbd>o</kbd> open · <kbd>space</kbd> description</p>')
+
+
+def today():
+    return datetime.now(timezone.utc).date().isoformat()
+
+
+def _chips(row, stamp):
     parts = []
-    if (row.get("first_seen_at") or "").startswith(today):
+    if (row.get("first_seen_at") or "").startswith(stamp):
         parts.append('<span class="chip new">new</span>')
+    due = row.get("next_action_at")
+    if due and due <= stamp:
+        parts.append(f'<span class="chip nudge">nudge · {escape(due)}</span>')
     parts += [f'<span class="chip">{escape(m)}</span>' for m in row.get("matches") or []]
     parts += [f'<span class="chip gap">{escape(g)}</span>' for g in row.get("gaps") or []]
     return f'<div class="chips">{"".join(parts)}</div>' if parts else ""
 
 
-def _card(row, today):
+def _actions(row):
+    status = row.get("status") or "new"
+    if status == "new":
+        return ('<div class="actions">'
+                '<button data-action="approved">approve</button>'
+                '<button data-action="skipped">skip</button>'
+                '</div>')
+    options = "".join(
+        f'<option value="{s}"{" selected" if s == status else ""}>{s}</option>'
+        for s in STATUSES
+    )
+    note = escape(row.get("note") or "")
+    return (f'<div class="actions"><span class="chip state">{escape(status)}</span>'
+            f'<select>{options}</select>'
+            f'<input class="note" value="{note}" placeholder="note">'
+            '</div>')
+
+
+def card(row, stamp, interactive):
     meta = " · ".join(
         escape(str(v)) for v in
         [row.get("location"), row.get("source"), row.get("posted_at")] if v
     )
-    return f"""<article class="card">
+    url = escape(row["url"])
+    toggle = ('<a class="apply jd-toggle" href="#" onclick="return false">'
+              'description</a> · ') if interactive else ""
+    return f"""<article class="card" data-job="{row['id']}" data-url="{url}">
 <div class="score">{int(row['score'])}</div>
 <div class="body">
 <div class="title">{escape(row['title'])} — {escape(row['company'])}</div>
 <div class="meta">{meta}</div>
 <p class="verdict">{escape(row.get('verdict') or '')}</p>
-{_chips(row, today)}
-<a class="apply" href="{escape(row['url'])}" target="_blank" rel="noopener">Open posting →</a>
+{_chips(row, stamp)}
+<div>{toggle}<a class="apply" href="{url}" target="_blank" rel="noopener">Open posting →</a></div>
+{_actions(row) if interactive else ""}
+<div class="jd"></div>
 </div>
 </article>"""
 
 
-def page(rows, counts, min_score):
-    today = datetime.now(timezone.utc).date().isoformat()
-    top = [r for r in rows if r["score"] >= min_score]
-    rest = [r for r in rows if r["score"] < min_score]
+def counts_line(counts, min_score):
+    return (f"{today()} · {counts['review']} to review · "
+            f"{counts.get('approved', 0)} approved · "
+            f"{counts.get('applied', 0)} applied · "
+            f"{counts.get('nudge', 0)} need a nudge · "
+            f"{counts['scored']} scored of {counts['total']} tracked")
 
-    if not rows:
-        body = '<p class="empty">No roles scored yet. Run <code>pilot run</code>.</p>'
-    else:
-        body = "".join(_card(r, today) for r in top) or (
-            '<p class="empty">No roles cleared the threshold today.</p>'
-        )
-        if rest:
-            body += f'<h2 class="below-threshold">Below {min_score} ({len(rest)})</h2>'
-            body += "".join(_card(r, today) for r in rest)
 
+def _section(title, rows, stamp, interactive, empty):
+    body = "".join(card(r, stamp, interactive) for r in rows)
+    return f"{title}{body or f'<p class=\"empty\">{empty}</p>'}"
+
+
+def page(sections, counts, min_score, interactive=False):
+    stamp = today()
+    review = sections.get("review") or []
+    live = sections.get("pipeline") or []
+    below = sections.get("below") or []
+
+    body = _section("", review, stamp, interactive,
+                    "Nothing new to review. Run <code>pilot run</code>.")
+    body += _section(f'<h2>Pipeline ({len(live)})</h2>', live, stamp, interactive,
+                     "No live applications yet.")
+    if below:
+        body += f'<h2 class="below-threshold">Below {min_score} ({len(below)})</h2>'
+        body += "".join(card(r, stamp, interactive) for r in below)
+
+    script = f"<script>{SCRIPT}</script>" if interactive else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JobSearchPilot — {today}</title>
+<title>JobSearchPilot — {stamp}</title>
 <style>{STYLE}</style></head>
 <body><main>
 <h1>JobSearchPilot</h1>
-<p class="counts">{today} · {counts['total']} tracked · {counts['scored']} scored ·
-{len(top)} above {min_score} · {counts['new_today']} new today</p>
+<p class="counts">{counts_line(counts, min_score)}</p>
+{HINT if interactive else ""}
 {body}
-</main></body></html>"""
+</main>{script}</body></html>"""
 
 
 def write(path, html):
