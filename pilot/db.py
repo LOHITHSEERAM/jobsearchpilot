@@ -32,6 +32,15 @@ CREATE TABLE IF NOT EXISTS scores (
   model      TEXT NOT NULL,
   scored_at  TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS decisions (
+  job_id         INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
+  status         TEXT NOT NULL,
+  note           TEXT,
+  next_action_at TEXT,
+  applied_at     TEXT,
+  decided_at     TEXT NOT NULL
+);
 """
 
 
