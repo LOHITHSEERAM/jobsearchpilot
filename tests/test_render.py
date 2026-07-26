@@ -94,6 +94,22 @@ def test_empty_sections_say_so():
     assert "No live applications yet" in html
 
 
+def test_sections_are_identifiable_so_decided_cards_can_leave_the_queue():
+    html = page(review=[row()], pipeline=[row(id=2, status="applied")])
+    assert 'id="review"' in html
+    assert 'id="pipeline"' in html
+
+
+def test_undecided_cards_carry_no_state_node_so_the_script_removes_them():
+    assert "chip state" not in page(review=[row()])
+    assert "chip state" not in page(below=[row(id=9, score=40)])
+
+
+def test_pipeline_cards_expose_the_state_node_the_script_updates():
+    html = page(pipeline=[row(id=2, status="applied")])
+    assert "chip state" in html
+
+
 def test_below_threshold_section_is_labelled_and_counted():
     html = page(below=[row(id=9, score=40), row(id=10, score=30)])
     assert "below-threshold" in html

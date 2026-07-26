@@ -91,12 +91,13 @@ async function decide(card, status, extra) {
   if (!res.ok) { alert('failed: ' + res.status); return; }
   const data = await res.json();
   document.querySelector('.counts').textContent = data.line;
-  if (card.closest('#review')) {
-    card.classList.add('leaving');
-    setTimeout(() => { card.remove(); select(at); }, 150);
-  } else {
-    card.querySelector('.state').textContent = status;
+  const state = card.querySelector('.state');
+  if (state) {
+    state.textContent = status;
+    return;
   }
+  card.classList.add('leaving');
+  setTimeout(() => { card.remove(); select(at); }, 150);
 }
 
 async function toggleJd(card) {
@@ -213,9 +214,10 @@ def counts_line(counts, min_score):
             f"{counts['scored']} scored of {counts['total']} tracked")
 
 
-def _section(title, rows, stamp, interactive, empty):
-    body = "".join(card(r, stamp, interactive) for r in rows)
-    return f"{title}{body or f'<p class=\"empty\">{empty}</p>'}"
+def _section(name, heading, rows, stamp, interactive, empty):
+    cards = "".join(card(r, stamp, interactive) for r in rows)
+    body = cards or f'<p class="empty">{empty}</p>'
+    return f'{heading}<section id="{name}">{body}</section>'
 
 
 def page(sections, counts, min_score, interactive=False):
@@ -224,13 +226,16 @@ def page(sections, counts, min_score, interactive=False):
     live = sections.get("pipeline") or []
     below = sections.get("below") or []
 
-    body = _section("", review, stamp, interactive,
+    body = _section("review", "", review, stamp, interactive,
                     "Nothing new to review. Run <code>pilot run</code>.")
-    body += _section(f'<h2>Pipeline ({len(live)})</h2>', live, stamp, interactive,
-                     "No live applications yet.")
+    body += _section("pipeline", f"<h2>Pipeline ({len(live)})</h2>", live, stamp,
+                     interactive, "No live applications yet.")
     if below:
-        body += f'<h2 class="below-threshold">Below {min_score} ({len(below)})</h2>'
-        body += "".join(card(r, stamp, interactive) for r in below)
+        body += _section(
+            "below",
+            f'<h2 class="below-threshold">Below {min_score} ({len(below)})</h2>',
+            below, stamp, interactive, "",
+        )
 
     script = f"<script>{SCRIPT}</script>" if interactive else ""
     return f"""<!doctype html>
