@@ -101,14 +101,23 @@ def cmd_score(conn, log=log):
     return scored
 
 
+def sections(conn, min_score):
+    return {
+        "review": decisions.review_queue(conn, min_score),
+        "pipeline": decisions.pipeline(conn),
+        "below": decisions.below_threshold(conn, min_score),
+    }
+
+
 def cmd_render(conn, target=INDEX, min_score=65, log=log):
-    rows = db.ranked(conn)
-    if not rows:
+    parts = sections(conn, min_score)
+    if not any(parts.values()):
         log("render: no scores, leaving the existing page in place")
         return 0
-    render.write(target, render.page(rows, db.counts(conn), min_score))
+    counts = decisions.counts(conn, min_score)
+    render.write(target, render.page(parts, counts, min_score, interactive=False))
     log(f"render: wrote {target}")
-    return len(rows)
+    return sum(len(v) for v in parts.values())
 
 
 def main(argv=None):
