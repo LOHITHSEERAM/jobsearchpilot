@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from . import db, filter as rules, render, scorer, sources
+from . import db, decisions, filter as rules, render, scorer, sources
 from .models import Job
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,7 +90,11 @@ def cmd_score(conn, log=log):
     unscored = db.unscored_jobs(conn)
     keep = {(j.source, j.source_id)
             for j in rules.apply_rules(_to_jobs(unscored), date.today())[0]}
-    rows = [r for r in unscored if (r["source"], r["source_id"]) in keep]
+    dismissed = {r[0] for r in conn.execute(
+        "SELECT job_id FROM decisions WHERE status IN (?, ?)", decisions.DISMISSED
+    ).fetchall()}
+    rows = [r for r in unscored
+            if (r["source"], r["source_id"]) in keep and r["id"] not in dismissed]
     log(f"score: {len(rows)} of {len(unscored)} unscored jobs pass the filter")
     scored = scorer.score_all(conn, rows, log=log)
     log(f"score: {scored} scored")

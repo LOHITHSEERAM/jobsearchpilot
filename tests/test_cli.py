@@ -1,6 +1,6 @@
 import pytest
 
-from pilot import cli, db
+from pilot import cli, db, decisions
 from pilot.models import Job, Score
 
 
@@ -58,3 +58,26 @@ def test_fetch_survives_a_failing_source(monkeypatch):
     ]
     added = cli.cmd_fetch(conn, companies, use_sites=False, log=lambda *a: None)
     assert added == 1
+
+
+def test_score_skips_dismissed_jobs(tmp_path, monkeypatch):
+    conn = db.connect(tmp_path / "t.db")
+    keep = db.upsert_job(conn, Job(
+        source="greenhouse", source_id="1", company="Razorpay",
+        title="Senior Backend Engineer", url="https://x/1",
+        location="Bengaluru", posted_at="2026-07-20", jd_text="Kafka at scale"))
+    drop = db.upsert_job(conn, Job(
+        source="greenhouse", source_id="2", company="Postman",
+        title="Staff Platform Engineer", url="https://x/2",
+        location="Bengaluru", posted_at="2026-07-20", jd_text="Kafka at scale"))
+    decisions.set_status(conn, drop, "skipped")
+
+    seen = {}
+
+    def fake_score_all(c, rows, log=None):
+        seen["ids"] = [r["id"] for r in rows]
+        return 0
+
+    monkeypatch.setattr(cli.scorer, "score_all", fake_score_all)
+    cli.cmd_score(conn, log=lambda *a: None)
+    assert seen["ids"] == [keep]
