@@ -181,19 +181,34 @@ MAX_JD_CHARS = 20_000
 JSON_RE = re.compile(r"\{.*\}", re.S)
 
 
-def system_blocks():
+FEEDBACK_HEADER = """
+HIS RECENT CALLS ON YOUR EARLIER SCORES
+These are roles he read and then personally approved or skipped. Treat them as evidence
+of his actual taste and weigh borderline cases the same way. The sample is small, so do
+not overfit to any single company, city, or title pattern in it.
+"""
+
+
+def feedback_block(examples):
+    if not examples:
+        return ""
+    lines = [f"{row['status']}: {row['company']} — {row['title']}" for row in examples]
+    return FEEDBACK_HEADER + "\n".join(lines) + "\n"
+
+
+def system_blocks(examples=()):
     return [{
         "type": "text",
-        "text": PROFILE + RUBRIC + EXAMPLES,
+        "text": PROFILE + RUBRIC + EXAMPLES + feedback_block(examples),
         "cache_control": {"type": "ephemeral"},
     }]
 
 
-def request_kwargs(model, jd_text):
+def request_kwargs(model, jd_text, examples=()):
     return {
         "model": model,
         "max_tokens": 1024,
-        "system": system_blocks(),
+        "system": system_blocks(examples),
         "messages": [{"role": "user", "content": (jd_text or "")[:MAX_JD_CHARS]}],
         "output_config": {
             "effort": "low",
@@ -236,8 +251,8 @@ def parse_response(text):
     }
 
 
-def score_one(client, model, jd_text):
-    kwargs = request_kwargs(model, jd_text)
+def score_one(client, model, jd_text, examples=()):
+    kwargs = request_kwargs(model, jd_text, examples)
     try:
         response = client.messages.create(**kwargs)
     except Exception as error:
@@ -253,15 +268,22 @@ def score_one(client, model, jd_text):
 
 
 def score_all(conn, rows, log=print):
-    from . import db
+    from . import db, decisions
 
     if not rows:
         return 0
+    examples = ()
+    if os.getenv("PILOT_FEEDBACK", "1") != "0":
+        examples = decisions.recent_examples(conn)
+    if examples:
+        log(f"score: feeding back {len(examples)} recent calls")
+        for row in examples:
+            log(f"    {row['status']}: {row['company']} — {row['title']}")
     client, model = build_client()
 
     def run(row):
         try:
-            return row["id"], score_one(client, model, row["jd_text"])
+            return row["id"], score_one(client, model, row["jd_text"], examples)
         except Exception as error:
             log(f"  score failed for job {row['id']}: {error}")
             return row["id"], None

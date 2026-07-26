@@ -60,3 +60,44 @@ def test_request_kwargs_omit_parameters_that_400_on_opus_4_7():
 def test_request_kwargs_truncates_very_long_descriptions():
     kwargs = scorer.request_kwargs("model-x", "x" * 100_000)
     assert len(kwargs["messages"][0]["content"]) <= 20_000
+
+
+CALLS = [
+    {"company": "Tekion", "title": "Senior SWE, AI Platform", "status": "approved"},
+    {"company": "eBay", "title": "MTS-1 Fullstack", "status": "skipped"},
+]
+
+
+def test_feedback_block_is_empty_without_decisions():
+    assert scorer.feedback_block([]) == ""
+
+
+def test_feedback_block_labels_recent_calls():
+    block = scorer.feedback_block(CALLS)
+    assert "approved: Tekion" in block
+    assert "skipped: eBay" in block
+
+
+def test_feedback_block_warns_against_overfitting():
+    assert "overfit" in scorer.feedback_block(CALLS).lower()
+
+
+def test_feedback_rides_inside_the_single_cached_prefix():
+    blocks = scorer.system_blocks(CALLS)
+    assert len(blocks) == 1
+    assert blocks[0]["cache_control"] == {"type": "ephemeral"}
+    assert "Tekion" in blocks[0]["text"]
+
+
+def test_prefix_carries_no_feedback_header_when_there_are_no_decisions():
+    assert "RECENT CALLS" not in scorer.system_blocks()[0]["text"]
+
+
+def test_feedback_only_grows_the_prefix():
+    assert len(scorer.system_blocks(CALLS)[0]["text"]) > \
+        len(scorer.system_blocks()[0]["text"])
+
+
+def test_request_kwargs_threads_examples_through():
+    kwargs = scorer.request_kwargs("model-x", "jd", CALLS)
+    assert "Tekion" in kwargs["system"][0]["text"]
