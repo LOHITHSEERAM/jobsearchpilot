@@ -1,6 +1,6 @@
 # JobSearchPilot Phase 2 — Review + Track
 
-**Status:** Approved, ready to implement.
+**Status:** Implemented. See Implementation notes at the end.
 **Date:** 2026-07-26
 **Phase 1:** Implemented and merged. See `2026-07-25-jobsearchpilot-phase1-design.md`.
 
@@ -223,3 +223,34 @@ No network, no browser, no sockets.
 - A decision survives an upstream JD edit and the re-score that follows it.
 - `pilot run` under cron still completes without a browser or a window.
 - The whole suite passes offline.
+
+## Implementation notes
+
+Built as designed, 153 tests. Three things worth recording.
+
+**One bug that tests alone would not have caught.** The card-decide script checked
+`card.closest('#review')` to decide whether to remove a card or update its status label,
+but no element carried that id, so every approve fell through to the pipeline branch,
+hit a missing `.state` node, and threw. The decision still persisted — the `fetch` had
+already returned — so a curl-level check of `POST /decide` passed cleanly while the card
+sat there refusing to leave the queue. The fix wraps each section in
+`<section id="...">` and keys the behaviour off whether the card actually has a `.state`
+node, which is also correct for below-threshold cards, since those are undecided too and
+would have crashed the same way. Both are now asserted.
+
+The general lesson: verifying that a write landed is not the same as verifying the
+interaction worked.
+
+**`counts_line` is rendered server-side and returned by `/decide`.** The page updates its
+header from the `line` field of the decide response rather than recomputing it in
+JavaScript, so the formatting lives in exactly one place. This was not in the design; it
+fell out of the header needing to refresh without a reload.
+
+**The static page renders the same sections with controls omitted.** `interactive=False`
+drops the buttons, the dropdowns, the keyboard hint, and the whole `<script>`, so the
+8am `index.html` is inert HTML with no dead affordances.
+
+Verified against the live database: all four routes, the foreign-`Origin` rejection, the
+seven-day nudge, and the notification. The review queue and pipeline were then exercised
+by hand in the browser — three roles approved, review count 57 to 54, cards left the
+queue, and those approvals appeared in the scorer feedback block on the next read.
