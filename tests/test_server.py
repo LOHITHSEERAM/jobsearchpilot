@@ -1,0 +1,173 @@
+import io
+import json
+
+import pytest
+
+from pilot import db, decisions, server
+from pilot.models import Job, Score
+
+
+class Call:
+    def __init__(self, handler_cls, method, path, body=None, headers=None):
+        self.cls = handler_cls
+        self.method = method
+        self.path = path
+        self.body = json.dumps(body).encode() if body is not None else b""
+        self.headers = headers or {}
+        self.status = None
+        self.sent = b""
+
+    def run(self):
+        handler = self.cls.__new__(self.cls)
+        handler.path = self.path
+        handler.command = self.method
+        handler.headers = {"Content-Length": str(len(self.body)), **self.headers}
+        handler.rfile = io.BytesIO(self.body)
+        handler.reply = self._reply
+        getattr(handler, f"do_{self.method}")()
+        return self.status, self.sent
+
+    def _reply(self, status, payload, content_type="application/json"):
+        self.status = status
+        self.sent = payload if isinstance(payload, bytes) else str(payload).encode()
+
+
+JSON_HEADERS = {"Content-Type": "application/json"}
+
+
+@pytest.fixture
+def ctx(tmp_path):
+    conn = db.connect(tmp_path / "t.db")
+    job_id = db.upsert_job(conn, Job(
+        source="greenhouse", source_id="1", company="Razorpay",
+        title="Senior Backend Engineer", url="https://x/1", location="Bengaluru",
+        posted_at="2026-07-20", jd_text="Kafka at real scale"))
+    db.save_score(conn, Score(job_id=job_id, score=88, verdict="v",
+                              matches=["Kafka"], gaps=[], model="test"))
+    return conn, job_id, server.build_handler(conn, 65, 8765)
+
+
+def decide(handler, body, headers=JSON_HEADERS):
+    return Call(handler, "POST", "/decide", body, headers).run()
+
+
+def test_root_returns_the_page(ctx):
+    _, _, handler = ctx
+    status, body = Call(handler, "GET", "/").run()
+    assert status == 200
+    assert b"JobSearchPilot" in body
+    assert b"Razorpay" in body
+
+
+def test_decide_persists_and_returns_counts(ctx):
+    conn, job_id, handler = ctx
+    status, body = decide(handler, {"job_id": job_id, "status": "approved"})
+    assert status == 200
+    data = json.loads(body)
+    assert data["counts"]["approved"] == 1
+    assert "to review" in data["line"]
+    assert decisions.status_of(conn, job_id) == "approved"
+
+
+def test_decide_carries_note_and_next_action(ctx):
+    conn, job_id, handler = ctx
+    decide(handler, {"job_id": job_id, "status": "applied",
+                     "note": "referral via Anil", "next_action_at": "2026-08-05"})
+    row = decisions.get(conn, job_id)
+    assert row["note"] == "referral via Anil"
+    assert row["next_action_at"] == "2026-08-05"
+
+
+def test_decide_rejects_unknown_status(ctx):
+    _, job_id, handler = ctx
+    assert decide(handler, {"job_id": job_id, "status": "maybe"})[0] == 400
+
+
+def test_decide_rejects_missing_job_id(ctx):
+    _, _, handler = ctx
+    assert decide(handler, {"status": "approved"})[0] == 404
+
+
+def test_decide_rejects_unknown_job(ctx):
+    _, _, handler = ctx
+    assert decide(handler, {"job_id": 9999, "status": "approved"})[0] == 404
+
+
+def test_decide_requires_json_content_type(ctx):
+    _, job_id, handler = ctx
+    status, _ = decide(handler, {"job_id": job_id, "status": "approved"},
+                       {"Content-Type": "text/plain"})
+    assert status == 403
+
+
+def test_decide_rejects_a_foreign_origin(ctx):
+    _, job_id, handler = ctx
+    status, _ = decide(handler, {"job_id": job_id, "status": "approved"},
+                       {**JSON_HEADERS, "Origin": "https://evil.example"})
+    assert status == 403
+
+
+def test_decide_allows_a_localhost_origin(ctx):
+    _, job_id, handler = ctx
+    status, _ = decide(handler, {"job_id": job_id, "status": "approved"},
+                       {**JSON_HEADERS, "Origin": "http://localhost:8765"})
+    assert status == 200
+
+
+def test_decide_allows_a_missing_origin(ctx):
+    _, job_id, handler = ctx
+    assert decide(handler, {"job_id": job_id, "status": "approved"})[0] == 200
+
+
+def test_decide_rejects_malformed_json(ctx):
+    _, _, handler = ctx
+    call = Call(handler, "POST", "/decide", None, JSON_HEADERS)
+    call.body = b"{not json"
+    call.headers["Content-Length"] = str(len(call.body))
+    assert call.run()[0] == 400
+
+
+def test_jd_route_returns_stored_text(ctx):
+    _, job_id, handler = ctx
+    status, body = Call(handler, "GET", f"/jd/{job_id}").run()
+    assert status == 200
+    assert "Kafka at real scale" in json.loads(body)["jd_text"]
+
+
+def test_jd_route_404s_on_unknown_job(ctx):
+    _, _, handler = ctx
+    assert Call(handler, "GET", "/jd/9999").run()[0] == 404
+    assert Call(handler, "GET", "/jd/abc").run()[0] == 404
+
+
+def test_unknown_routes_404(ctx):
+    _, _, handler = ctx
+    assert Call(handler, "GET", "/nope").run()[0] == 404
+    assert Call(handler, "POST", "/nope", {}, JSON_HEADERS).run()[0] == 404
+
+
+def test_handler_errors_become_500(ctx, monkeypatch):
+    _, _, handler = ctx
+    monkeypatch.setattr(server.decisions, "review_queue",
+                        lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
+    status, body = Call(handler, "GET", "/").run()
+    assert status == 500
+    assert "boom" in json.loads(body)["error"]
+
+
+def test_origin_ok():
+    assert server.origin_ok(None, 8765)
+    assert server.origin_ok("", 8765)
+    assert server.origin_ok("http://localhost:8765", 8765)
+    assert server.origin_ok("http://127.0.0.1:8765", 8765)
+    assert not server.origin_ok("http://localhost:9999", 8765)
+    assert not server.origin_ok("https://evil.example", 8765)
+
+
+def test_serve_reports_an_unavailable_port(monkeypatch):
+    def boom(*a, **k):
+        raise OSError("address in use")
+
+    monkeypatch.setattr(server, "HTTPServer", boom)
+    with pytest.raises(SystemExit, match="8765"):
+        server.serve(None, 65, port=8765, open_browser=False)
