@@ -20,6 +20,40 @@ scored against my profile by Claude.
     uv run pilot score            # score everything unscored that passes the filter
     uv run pilot render           # rewrite the static index.html from existing scores
 
+## Tailored resumes
+
+    uv run pilot resume            # one .typ + .pdf per approved role
+    uv run pilot resume --job 412  # just that job
+
+Reads `PILOT_RESUME` (default `~/Sai_Lohith_Seeram_Resume.typ`), parses it, and writes
+`resumes/<company>-<title>.typ` alongside a compiled PDF. Your master file is the single
+source of truth and is never modified — keep editing it normally.
+
+Per role the model may reorder projects within a job, reorder bullets within a project,
+drop up to six irrelevant bullets, put the most relevant skill group first, rewrite the
+summary, and subtly rephrase individual bullets. **Jobs are never reordered** and a
+bullet never moves between employers.
+
+### What stops it from lying
+
+"Subtle" is not left to the prompt. Every proposed rephrase must pass four checks or the
+original wording is restored:
+
+- every `*emphasised*` span survives character for character, so a metric cannot be edited
+- the set of numbers in the bullet is unchanged
+- at least 60% token overlap, and length within 0.7x to 1.35x
+- no technology name appears that was not already in that same bullet
+
+The summary is checked for invented figures and invented proper nouns against the whole
+resume. Plurals and hyphenated compounds of known terms are allowed, so `SLO` passes when
+you wrote `SLOs`, and `Kubernetes-based` passes because `Kubernetes` is yours.
+
+Each run prints every accepted edit as a `-`/`+` pair and every rejection with its reason.
+**Read them.** The guards protect numbers, emphasis, and named technologies; they cannot
+catch an ordinary word added to a list, such as turning "reasoning loops, and tool
+execution" into "reasoning loops, tool execution, and grounding". That is a real claim
+about what you built, and only you can confirm it.
+
 ## Review and track
 
 `pilot serve` is the interactive surface. It binds `127.0.0.1` only, renders live from
@@ -97,6 +131,7 @@ reading a public page, so it is deliberately excluded.
 - `PILOT_MIN_SCORE` — threshold for the review queue. Default 65.
 - `PILOT_PORT` — port for `pilot serve`. Default 8765, or `--port`.
 - `PILOT_FEEDBACK` — `0` to stop feeding decisions back into scoring.
+- `PILOT_RESUME` — path to the master `.typ`. Default `~/Sai_Lohith_Seeram_Resume.typ`.
 - `PILOT_PROVIDER` — `azure` or `anthropic`.
 - Filter rules live in `pilot/filter.py`. The service-company blocklist and the
   location, seniority, and function regexes are all there.
