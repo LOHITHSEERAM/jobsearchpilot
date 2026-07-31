@@ -167,7 +167,7 @@ is waiting, and stays silent when there is nothing to review and nothing due.
 
     uv run pytest
 
-170 tests. No network, no browser, no sockets. Source parsers run against recorded
+204 tests. No network, no browser, no sockets. Source parsers run against recorded
 fixtures in `tests/fixtures/`; when a site changes its response shape, those tests fail
 loudly. The server is tested by driving its handler directly.
 
