@@ -9,7 +9,8 @@ PROFILE = """
 You are ranking job descriptions for one specific engineer. Here is his profile.
 
 Sai Lohith Seeram, Senior Software Engineer, based in Hyderabad, India.
-Roughly six years of experience, currently serving notice, actively interviewing.
+Seven years of experience: he started in July 2019 and has been working continuously
+since. He is currently serving notice and actively interviewing.
 
 EXPERIENCE
 - Zeta, Senior Software Engineer, Aug 2024 to present. Built an AI-powered flow
@@ -84,9 +85,21 @@ engineering, and system design ownership.
 PostgreSQL, Elasticsearch, Redis, AWS, Prometheus, Grafana, Jaeger. Partial credit
 for adjacent stacks he could pick up quickly, such as Go or gRPC. Do not reward a
 JD that merely lists technologies in a keyword dump.
-20 points, seniority fit. The scope should match about six years of experience:
-senior or staff individual contributor with real ownership. Penalize roles that are
-too junior, and penalize people-management roles, since he wants to stay hands-on.
+20 points, seniority fit. The scope should match seven years of experience: senior or
+staff individual contributor with real ownership. Penalize roles that are too junior,
+and penalize people-management roles, since he wants to stay hands-on.
+
+YEARS OF EXPERIENCE, A HARD CONSTRAINT
+He has seven years. Read the job description for a stated minimum and apply this
+ceiling to the final score. The ceiling overrides everything else: a perfect stack and
+domain match still cannot exceed it.
+Asks for 8 years or fewer: no penalty at all. Asking for 8 is normal inflation in the
+Indian market and he is a credible candidate for it. Do not mention it as a gap.
+Asks for 9 or 10 years: cap the final score at 75, and say "asks N+ years" in gaps.
+Asks for 11 or more years: cap the final score at 55, and say "asks N+ years" in gaps.
+These roles are a different seniority band and are not worth his time.
+If the job description states no minimum, do not guess or infer one from the title.
+Judge seniority from the described scope instead and do not apply any ceiling.
 15 points, domain adjacency. Fintech and payments, observability and monitoring,
 developer tooling and internal platforms, AI or agent infrastructure. These match
 his direct experience.
@@ -163,6 +176,26 @@ web portals for our enterprise clients. Spring Boot, MySQL, jQuery. Coordinate w
 onshore teams and provide production support on rotation.
 Expected output:
 {"score": 25, "verdict": "Maintenance and support work on internal portals with an offshore delivery framing.", "matches": ["Spring Boot", "Hyderabad location"], "gaps": ["no scale signal", "support-heavy role", "services delivery model", "legacy frontend stack"]}
+
+EXAMPLE 8
+Job description: Staff Software Engineer, Backend, Bengaluru. 12+ years of experience
+required. Own the distributed storage layer serving 3 million queries per second.
+Java, Kafka, Kubernetes, PostgreSQL. Drive architecture across four teams.
+Expected output:
+{"score": 55, "verdict": "Excellent technical match but the 12-year requirement puts it a full band above him.", "matches": ["Kafka at scale", "Java and Kubernetes", "distributed storage", "real scale signal"], "gaps": ["asks 12+ years"]}
+
+EXAMPLE 9
+Job description: Senior Backend Engineer, Bengaluru. 8+ years building distributed
+backend systems. Own the payments ledger at 20,000 transactions per second. Java,
+Spring Boot, Kafka, PostgreSQL, AWS.
+Expected output:
+{"score": 91, "verdict": "Payments platform at real scale on his exact stack; the 8-year ask is well within range.", "matches": ["Kafka at scale", "Java and Spring", "fintech payments", "ledger ownership"], "gaps": []}
+
+EXAMPLE 10
+Job description: Senior Software Engineer, Hyderabad. 10+ years of backend experience.
+Build and own internal APIs for the risk platform. Java, Spring Boot, PostgreSQL.
+Expected output:
+{"score": 72, "verdict": "Solid backend ownership on his stack, but the 10-year requirement caps how strong the fit is.", "matches": ["Java and Spring", "backend ownership", "Hyderabad location"], "gaps": ["asks 10+ years", "limited scale detail"]}
 """
 
 SCORE_SCHEMA = {

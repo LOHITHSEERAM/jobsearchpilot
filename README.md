@@ -146,6 +146,23 @@ one-line verdict, and match/gap phrases via structured outputs.
 The prefix must stay above 2048 tokens or Claude Opus 4.7 silently stops caching it.
 `tests/test_scorer.py` guards that; if it fails, add another worked example.
 
+### The years ceiling
+
+The profile states seven years, and the rubric applies a hard ceiling based on the
+minimum a job description asks for. It overrides every other dimension, so a perfect
+stack match cannot climb past it:
+
+| JD asks | Effect |
+|---|---|
+| 8 years or fewer | No penalty, not even mentioned as a gap. Normal Indian-market inflation. |
+| 9 to 10 years | Score capped at 75 |
+| 11 or more years | Score capped at 55, which is below the default threshold |
+| Nothing stated | No ceiling; seniority judged from the described scope |
+
+Changing this means editing the `YEARS OF EXPERIENCE` block in `pilot/scorer.py` and
+re-scoring: `DELETE FROM scores` then `uv run pilot score`. Decisions survive that,
+so nothing you have already triaged comes back.
+
 ## Before 3 September 2026
 
 `AZURE_ANTHROPIC_*` points at Zeta infrastructure and stops working on my last day.

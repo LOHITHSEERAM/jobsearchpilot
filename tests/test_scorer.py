@@ -17,6 +17,31 @@ def test_system_prefix_clears_the_2048_token_cache_minimum():
     )
 
 
+def test_profile_states_seven_years_not_six():
+    text = scorer.system_blocks()[0]["text"]
+    assert "Seven years of experience" in text
+    assert "six years" not in text
+
+
+def test_rubric_caps_scores_by_years_gap():
+    text = scorer.system_blocks()[0]["text"]
+    assert "8 years or fewer: no penalty" in text
+    assert "cap the final score at 75" in text
+    assert "cap the final score at 55" in text
+
+
+def test_rubric_forbids_inventing_a_years_requirement():
+    text = scorer.system_blocks()[0]["text"]
+    assert "states no minimum, do not guess" in text
+
+
+def test_examples_demonstrate_the_ceiling_in_both_directions():
+    text = scorer.system_blocks()[0]["text"]
+    assert '"score": 91' in text
+    assert '"asks 12+ years"' in text
+    assert '"asks 10+ years"' in text
+
+
 def test_system_prefix_contains_profile_rubric_and_examples():
     text = scorer.system_blocks()[0]["text"]
     for marker in ["Kubernetes", "Kafka", "Hyderabad", "Bengaluru", "0-100", "EXAMPLE"]:
