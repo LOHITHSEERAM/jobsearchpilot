@@ -35,6 +35,17 @@ def test_review_cards_carry_actions_when_interactive():
     assert 'data-action="skipped"' in html
 
 
+def test_static_page_says_it_is_read_only_and_how_to_act():
+    html = page(review=[row()], interactive=False)
+    assert "Read-only snapshot" in html
+    assert "pilot serve" in html
+    assert "127.0.0.1:8765" in html
+
+
+def test_served_page_carries_no_read_only_banner():
+    assert "Read-only snapshot" not in page(review=[row()], interactive=True)
+
+
 def test_static_page_has_no_action_buttons_or_script():
     html = page(review=[row()], interactive=False)
     assert 'data-action="approved"' not in html

@@ -60,6 +60,11 @@ a.apply:hover { text-decoration:underline; }
 h2 { font-size:1rem; color:var(--muted); margin:2.5rem 0 .75rem;
      border-top:1px solid var(--line); padding-top:1.5rem; }
 .empty { color:var(--muted); padding:2rem 0; text-align:center; }
+.banner { background:var(--card); border:1px solid var(--accent); border-left:4px solid
+          var(--accent); border-radius:6px; padding:.6rem .9rem; font-size:.85rem;
+          margin:0 0 1.5rem; }
+.banner code { font-size:.85em; }
+.banner a { color:var(--accent); }
 """
 
 SCRIPT = """
@@ -152,6 +157,11 @@ select(0);
 
 HINT = ('<p class="hint"><kbd>j</kbd> <kbd>k</kbd> move · <kbd>a</kbd> approve · '
         '<kbd>s</kbd> skip · <kbd>o</kbd> open · <kbd>space</kbd> description</p>')
+
+STATIC_BANNER = (
+    '<p class="banner">Read-only snapshot. Nothing here can be clicked. '
+    'To approve, skip, or change a status, run <code>uv run pilot serve</code> '
+    'and open <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>.</p>')
 
 VIEWS = {
     "all": ("everything", None),
@@ -299,7 +309,7 @@ def page(sections, counts, min_score, interactive=False, view="all"):
 <h1>JobSearchPilot</h1>
 <p class="counts">{counts_line(counts, min_score)}</p>
 {nav(view, counts, interactive)}
-{HINT if interactive else ""}
+{HINT if interactive else STATIC_BANNER}
 {body}
 </main>{script}</body></html>"""
 
