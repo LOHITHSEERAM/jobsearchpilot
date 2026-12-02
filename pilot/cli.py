@@ -383,8 +383,44 @@ def slug(job):
 
 
 def resume_source():
-    return Path(os.getenv("PILOT_RESUME",
-                          Path.home() / "Sai_Lohith_Seeram_Resume.typ")).expanduser()
+    """The master resume: PILOT_RESUME in .env. Recruiters see its file name on
+    the PDFs made from it, so it is named like First_Last_Resume.typ."""
+    value = os.getenv("PILOT_RESUME", "").strip()
+    if not value:
+        raise RuntimeError("PILOT_RESUME is not set: in .env, point it at your master "
+                           "resume (.typ)")
+    return Path(value).expanduser()
+
+
+# What each command needs on this machine before it starts. Without the
+# candidate's own files the search ranks jobs for nobody in particular: no
+# applicant.yaml leaves the city filter with no cities, and no resume leaves
+# the scorer with no profile.
+NEEDS = {
+    "fetch": ("applicant",), "filter": ("applicant",), "gate": ("applicant",),
+    "score": ("applicant", "resume"), "run": ("applicant", "resume"),
+    "apply": ("applicant", "resume"), "resume": ("resume",),
+}
+
+
+def setup_problems(command):
+    """Why this machine cannot run `command` yet: [] when it can."""
+    from . import applicant
+    needs, problems = NEEDS.get(command, ()), []
+    if "applicant" in needs:
+        try:
+            facts = applicant.load()
+            problems += [f"applicant.yaml has no {gap}" for gap in applicant.search_gaps(facts)]
+        except applicant.ApplicantError as error:
+            problems.append(str(error))
+    if "resume" in needs:
+        try:
+            source = resume_source()
+            if not source.exists():
+                problems.append(f"PILOT_RESUME points at {source}, which does not exist")
+        except RuntimeError as error:
+            problems.append(str(error))
+    return problems
 
 
 def compile_pdf(path, log=log):
@@ -429,7 +465,7 @@ def tailor_one(client, model, doc, job, outdir, log=log, name=None, role=None):
     # A tailored resume is a NEW document: reordering and dropping bullets
     # changes where lines wrap, so the contract is re-checked every time.
     if pdf:
-        violations = contract.check(pdf)
+        violations = contract.check(pdf, contract.record(doc))
         report["contract"] = violations
         if violations:
             log(f"    CONTRACT FAILED ({len(violations)}) — do not send this file:")
@@ -514,6 +550,16 @@ def cmd_applicant(log=log):
         log(f"applicant: {error}")
         return 1
     log(applicant.redacted(facts))
+    gaps = applicant.search_gaps(facts)
+    for gap in gaps:
+        log(f"applicant: {gap} is missing - the job search will not run without it")
+    if not applicant.preferences(facts):
+        log("applicant: no preferences - the scorer will rank on the resume alone")
+    if not (facts.get("search") or {}).get("keywords"):
+        log(f"applicant: no search.keywords - LinkedIn and Naukri search "
+            f"{', '.join(applicant.DEFAULT_KEYWORDS)}")
+    if gaps:
+        return 1
     log("applicant: ok - personal values are on file but not printed")
     return 0
 
@@ -611,6 +657,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     load_env()
+    problems = setup_problems(args.command)
+    if problems:
+        raise SystemExit("pilot: not set up yet (see Setup in README.md):\n  "
+                         + "\n  ".join(problems))
     min_score = int(os.getenv("PILOT_MIN_SCORE", "65"))
     conn = db.connect(threads=args.command == "serve")
     use_sites = not args.no_sites

@@ -26,11 +26,11 @@ Gate on the extracted RECORD. Log the rest or ignore it.
 import re
 import unicodedata
 
-# The real employers (Kotak, Zeta, PayPal, TCS). Any other header-shaped line
-# inside WORK EXPERIENCE is a phantom entry that a parser will ask the candidate
-# to date by hand. Bump this when a job is added to the master, never to make a
-# failure go away: a rise you did not intend IS the 16-employer defect returning.
-EXPECTED_EMPLOYERS = 4
+# The expected employer lines are the master's #job entries, counted from the
+# Typst source (record() below), never from the PDF. Any other header-shaped
+# line inside WORK EXPERIENCE is a phantom entry that a parser will ask the
+# candidate to date by hand: a count above the master's IS the 16-employer
+# defect returning.
 
 # A continuation line of a wrapped bullet that happens to begin with a capital
 # or an open paren is weakly header-shaped. These are far lower risk than a
@@ -103,12 +103,28 @@ def header_shaped(block):
     return headers, wrap_lookalikes
 
 
-def check(pdf_path, expected_name="Sai Lohith Seeram", max_pages=2):
+def record(doc):
+    """(name, employers) a parser must read off any PDF made from this resume:
+    the masthead name, and one employer line per #job entry."""
+    from .profile import candidate_name
+    return candidate_name(doc), len(doc["jobs"])
+
+
+def master_record():
+    """record() of the master resume (PILOT_RESUME)."""
+    from . import resume
+    from .cli import resume_source
+    return record(resume.load(resume_source()))
+
+
+def check(pdf_path, expected=None, max_pages=2):
     """Return a list of violation strings. Empty list means the PDF is shippable.
 
-    `max_pages=None` checks everything except length: the tests use it on the
-    master rendered in full (every bullet), which is never sent but proves each
-    bullet extracts cleanly wherever a cut happens to place it."""
+    `expected` is record() of the resume the PDF was made from, by default the
+    master's. `max_pages=None` checks everything except length: the tests use it
+    on the master rendered in full (every bullet), which is never sent but
+    proves each bullet extracts cleanly wherever a cut happens to place it."""
+    expected_name, expected_employers = expected or master_record()
     text, n_pages = extract(pdf_path)
     bad = []
 
@@ -119,8 +135,8 @@ def check(pdf_path, expected_name="Sai Lohith Seeram", max_pages=2):
 
     headers, wrap_lookalikes = header_shaped(block)
 
-    if len(headers) != EXPECTED_EMPLOYERS:
-        bad.append(f"expected {EXPECTED_EMPLOYERS} employer lines in WORK EXPERIENCE, "
+    if len(headers) != expected_employers:
+        bad.append(f"expected {expected_employers} employer lines in WORK EXPERIENCE, "
                    f"found {len(headers)}: {headers}")
     if len(wrap_lookalikes) > MAX_WRAP_LOOKALIKES:
         bad.append(f"{len(wrap_lookalikes)} header-shaped non-employer lines in WORK "

@@ -18,13 +18,14 @@ Every one of those makes the scorer reason about a career the candidate cannot
 evidence. Two copies of a career will always diverge, so there is now one copy.
 Edit the resume; the profile follows.
 
-Preferences (what he WANTS, as opposed to what he has done) are not derivable
-from a resume, so they stay here as explicit configuration.
+Preferences (what the candidate WANTS, as opposed to what they have done) are
+not derivable from a resume, so they are written by hand in applicant.yaml
+under `preferences:`, next to the other facts about the same person.
 """
 
 import re
 
-from . import resume
+from . import applicant, resume
 
 JOB_HEADER_RE = re.compile(
     r'#job\("(?P<company>.+?)",\s*"(?P<title>.+?)",\s*'
@@ -39,28 +40,6 @@ NAME_RE = re.compile(r"text\(size:\s*2[0-9.]+pt[^)]*\)\[(.+?)\]")
 # cannot disagree, and a stale literal here is exactly that disagreement. It
 # said "Hyderabad" for a week after the resume moved to Bangalore.
 HOME_RE = re.compile(r"\[\s*([A-Z][A-Za-z .'-]{2,30},\s*India)\s*\]")
-
-PREFERENCES = """
-WHAT HE IS LOOKING FOR
-Senior or staff backend, platform, or infrastructure roles at product companies in
-Hyderabad or Bengaluru, or genuinely India-eligible remote. Strong preference for
-engineering-led product companies and global capability centres over IT services and
-staffing firms.
-
-Domains that fit especially well, in order: AI or agent infrastructure (LLM
-platforms, inference, agent orchestration, MCP, retrieval, LLM observability);
-observability, SRE and developer platforms; fintech, payments and banking-scale
-systems.
-
-Rank a posting far higher when it names BOTH something from {agent, LLM, MCP,
-LLMOps, AI observability, inference, RAG} AND something from {Kubernetes, Kafka,
-distributed systems, Go, Java}. That intersection is where he is scarce rather than
-merely qualified, and it is the fastest-growing posted role family in India.
-
-Rank down: pure frontend, mobile, QA, data analysis, support, solutions and sales
-engineering; roles below senior; roles whose seniority is above staff (director,
-VP, head of); and IT services or staffing postings.
-"""
 
 
 def plain(text):
@@ -79,7 +58,7 @@ def candidate_name(doc):
 
 
 def candidate_home(doc):
-    """Where he lives, per the resume masthead. 'India' if it cannot be read."""
+    """Where the candidate lives, per the resume masthead. 'India' if it cannot be read."""
     match = HOME_RE.search(doc.get("preamble") or "")
     return match.group(1).strip() if match else "India"
 
@@ -89,11 +68,11 @@ def _job_parts(header):
     return match.groupdict() if match else None
 
 
-def from_resume(doc, preferences=PREFERENCES):
+def from_resume(doc, preferences=""):
     lines = [
         "You are ranking job descriptions for one specific engineer. "
-        "Here is his profile, generated directly from his current resume so the "
-        "two can never disagree.",
+        "Here is the candidate's profile, generated directly from their current "
+        "resume so the two can never disagree.",
         "",
         f"{candidate_name(doc)}. Based in {candidate_home(doc)}.",
         "",
@@ -126,12 +105,16 @@ def from_resume(doc, preferences=PREFERENCES):
     if tail:
         lines += ["", "EDUCATION AND PROJECTS", tail]
 
-    lines.append(preferences)
+    if preferences and preferences.strip():
+        lines += ["", "WHAT THE CANDIDATE IS LOOKING FOR", preferences.strip()]
     return "\n".join(lines) + "\n"
 
 
-def load(path=None, preferences=PREFERENCES):
-    """Read the master resume and project it into a scoring profile."""
+def load(path=None, preferences=None):
+    """Read the master resume (PILOT_RESUME) and project it into a scoring
+    profile, ending with the preferences written in applicant.yaml."""
     from .cli import resume_source
 
+    if preferences is None:
+        preferences = applicant.preferences(applicant.settings())
     return from_resume(resume.load(path or resume_source()), preferences)

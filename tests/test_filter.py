@@ -1,6 +1,6 @@
 from datetime import date
 
-from pilot import filter as f
+from pilot import applicant, filter as f
 from pilot.models import Job
 
 TODAY = date(2026, 7, 25)
@@ -47,6 +47,44 @@ def test_location_accepts_india_remote_only():
 def test_location_rejects_other_cities_and_missing():
     for value in ["Pune", "Gurugram", "Mumbai", "Chennai", "Singapore", "Malaysia", None, ""]:
         assert not f.location_ok(value), value
+
+
+def as_candidate(monkeypatch, **facts):
+    monkeypatch.setattr(applicant, "settings", lambda: facts)
+
+
+def test_the_cities_are_the_candidates_from_applicant_yaml(monkeypatch):
+    """Not a list in the code: someone in Pune gets Pune, under every name."""
+    as_candidate(monkeypatch, location={"accepted_cities": ["Pune", "Gurgaon"]})
+    for value in ["Pune, Maharashtra", "Gurugram", "Gurgaon, Haryana", "Remote - India"]:
+        assert f.location_ok(value), value
+    for value in ["Bengaluru", "Hyderabad"]:
+        assert not f.location_ok(value), value
+
+
+def test_without_accepted_cities_only_remote_roles_pass(monkeypatch):
+    as_candidate(monkeypatch)
+    assert not f.location_ok("Bengaluru")
+    assert f.location_ok("Remote - India")
+
+
+def test_years_rules_follow_the_candidates_years(monkeypatch):
+    """Four years on file: the over-spec cap is five, asks of three to four are
+    the sweet spot, and a title asking 1+ years is not junior for them."""
+    as_candidate(monkeypatch, work={"total_years": 4})
+    assert f.max_years() == 5
+    assert f.experience_ok("Backend Engineer", "5+ years")
+    assert not f.experience_ok("Backend Engineer", "6+ years")
+    assert f.level_nudge("Backend Engineer", "3+ years") == 5
+    assert f.level_nudge("Backend Engineer", "5+ years") == -5
+    assert f.seniority_ok("Backend Engineer (1+ years)")
+
+
+def test_without_years_on_file_no_years_rule_applies(monkeypatch):
+    as_candidate(monkeypatch)
+    assert f.max_years() is None
+    assert f.experience_ok("Staff Engineer", "15+ years")
+    assert f.level_nudge("Senior Engineer", "9+ years") == 0
 
 
 def test_seniority_accepts_target_levels():
@@ -288,9 +326,9 @@ def test_cap_is_configurable(monkeypatch):
     assert over.experience_ok("Staff Engineer", jd)
 
 
-def test_a_broken_env_value_falls_back_to_the_default(monkeypatch):
+def test_a_broken_env_value_falls_back_to_one_year_past_the_candidates(monkeypatch):
     monkeypatch.setenv("PILOT_MAX_YEARS", "lots")
-    assert over.max_years() == over.DEFAULT_MAX_YEARS
+    assert over.max_years() == 8          # tests/fixtures/applicant.yaml: 7 years
 
 
 def test_over_spec_rule_runs_in_the_funnel():

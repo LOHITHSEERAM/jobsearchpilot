@@ -1,14 +1,43 @@
 # JobSearchPilot
 
 Daily ranked shortlist of senior backend roles at Indian product companies,
-scored against my profile by Claude.
+scored by Claude against one candidate's resume and preferences. Everything about
+the candidate lives in files git never sees, so anyone can run it for themselves.
 
 ## Setup
 
+Needs [uv](https://docs.astral.sh/uv/), [Typst](https://typst.app) (it builds the
+resume PDFs) and Google Chrome (the Naukri and Instahyre sources and form filling
+drive it).
+
     uv sync
-    cp .env.example .env          # fill in AZURE_ANTHROPIC_API_KEY
-    uv run pilot run
-    uv run pilot serve
+    cp .env.example .env                       # ANTHROPIC_API_KEY and PILOT_RESUME
+    cp applicant.example.yaml applicant.yaml   # you: facts, cities, years, searches, preferences
+    uv run pilot applicant                     # checks it; personal values are never printed
+    uv run pilot run                           # fetch, gate, score, render
+    uv run pilot serve                         # review and track at localhost:8765
+
+Until those files are in place, `pilot` stops and lists what is missing.
+
+### Your files
+
+None of these is committed. Together they are the whole candidate:
+
+| File | What it decides |
+|---|---|
+| `.env` | the API key, and `PILOT_RESUME`: where your master resume is |
+| master resume (`.typ`) | the scorer's picture of you, every tailored resume, the PDF checks. Start from `resume.example.typ`, keep your copy **outside** the repo, and name it `First_Last_Resume.typ`: recruiters see that name on every PDF |
+| `applicant.yaml` | the facts typed into forms, and the search: `location.accepted_cities` (the location filter and the LinkedIn, Naukri, Amazon and Microsoft searches), `work.total_years` (over-spec cap, seniority floor, the scorer's years ceiling), `search.keywords` (the titles searched on LinkedIn and Naukri), `preferences` (what the scorer ranks for), `compensation.current_lpa` (pay floor), `policy` (auto-apply) |
+| `scoring-examples.md` | optional worked examples that calibrate the 0-100 scale. `scoring-examples.example.md` shows the format, but its scores fit a Java backend engineer with seven years: rewrite them for yourself, or go without |
+
+What everyone shares: `companies.yaml`, the scoring rubric, and the title and
+services-company filters in `pilot/filter.py`. Those filters pass senior backend
+and platform engineering roles at product companies; frontend, mobile, QA,
+DevOps/SRE, junior and manager titles are dropped.
+
+Automating Naukri and Instahyre is against their terms, and `pilot login` signs
+the pilot in with **your** accounts. Leave them out with `pilot fetch --no-sites`,
+or by never running `pilot login`.
 
 ## Commands
 
@@ -70,7 +99,7 @@ rejected never costs an HTTP request.
     uv run pilot resume            # one .typ + .pdf per approved role
     uv run pilot resume --job 412  # just that job
 
-Reads `PILOT_RESUME` (default `~/Sai_Lohith_Seeram_Resume.typ`), parses it, and writes
+Reads `PILOT_RESUME`, parses it, and writes
 `resumes/<company>-<title>.typ` alongside a compiled PDF. Your master file is the single
 source of truth and is never modified — keep editing it normally.
 
@@ -180,28 +209,31 @@ for those two and **not** for LinkedIn.
 - `PILOT_MIN_SCORE` — threshold for the review queue. Default 65.
 - `PILOT_PORT` — port for `pilot serve`. Default 8765, or `--port`.
 - `PILOT_FEEDBACK` — `0` to stop feeding decisions back into scoring.
-- `PILOT_RESUME` — path to the master `.typ`. Default `~/Sai_Lohith_Seeram_Resume.typ`.
-- `PILOT_PROVIDER` — `azure` or `anthropic`.
-- Filter rules live in `pilot/filter.py`. The service-company blocklist and the
-  location, seniority, and function regexes are all there. So is the pay rule: a
-  posting whose stated rupee pay tops out below `compensation.current_lpa` is
-  dropped (one that hides its pay passes).
+- `PILOT_RESUME` — path to the master `.typ`. Required: there is no default.
+- `PILOT_PROVIDER` — `anthropic` (the default) or `azure`.
+- `PILOT_MAX_YEARS` — overrides the over-spec cap, otherwise `work.total_years` + 1.
+- Filter rules live in `pilot/filter.py`: the service-company blocklist and the
+  seniority and function regexes. The cities and the years thresholds come from
+  `applicant.yaml`. So does the pay rule: a posting whose stated rupee pay tops out
+  below `compensation.current_lpa` is dropped (one that hides its pay passes).
 
 ## How ranking works
 
-`pilot/scorer.py` holds the profile, a weighted rubric, and seven worked examples in a
-single cached system prefix. Every job that day reuses that prefix at cache-read rates
+The scorer sends the candidate profile (projected from the master resume, with
+`preferences` from applicant.yaml), the weighted rubric in `pilot/scorer.py`, and
+the worked examples in `scoring-examples.md` as a single cached system prefix. Every job that day reuses that prefix at cache-read rates
 (~4,100 tokens cached, ~80 fresh tokens per job). The model returns a 0-100 score, a
 one-line verdict, and match/gap phrases via structured outputs.
 
-The prefix must stay above 2048 tokens or Claude Opus 4.7 silently stops caching it.
-`tests/test_scorer.py` guards that; if it fails, add another worked example.
+The prefix must stay above the model's cache minimum (2048 tokens on Claude Opus
+4.7, 512 on Sonnet 5.5) or caching silently stops. The resume and rubric alone clear
+Sonnet's; on Opus, worked examples are what carry it past 2048.
 
 ### The years ceiling
 
-The profile states seven years, and the rubric applies a hard ceiling based on the
-minimum a job description asks for. It overrides every other dimension, so a perfect
-stack match cannot climb past it:
+The rubric states the candidate's years (`work.total_years`) and applies a hard
+ceiling based on the minimum a job description asks for. It overrides every other
+dimension, so a perfect stack match cannot climb past it. With seven years on file:
 
 | JD asks | Effect |
 |---|---|
@@ -214,28 +246,20 @@ Changing this means editing the `YEARS OF EXPERIENCE` block in `pilot/scorer.py`
 re-scoring: `DELETE FROM scores` then `uv run pilot score`. Decisions survive that,
 so nothing you have already triaged comes back.
 
-## Before 3 September 2026
-
-`AZURE_ANTHROPIC_*` points at Zeta infrastructure and stops working on my last day.
-Set `PILOT_PROVIDER=anthropic`, supply `ANTHROPIC_API_KEY`, and everything else keeps
-working — the provider is chosen at runtime in `scorer.build_client()`.
-
-The Azure key was pasted into a chat transcript during design. Rotate it.
-
 ## Schedule
 
-    cp scripts/com.seeram.jobsearchpilot.plist ~/Library/LaunchAgents/
-    launchctl load ~/Library/LaunchAgents/com.seeram.jobsearchpilot.plist
+    sed "s#__REPO__#$PWD#g" scripts/jobsearchpilot.plist > ~/Library/LaunchAgents/local.jobsearchpilot.plist
+    launchctl load ~/Library/LaunchAgents/local.jobsearchpilot.plist
 
-Runs `pilot run` daily at 08:00, logging to `pilot.log`. Nothing opens a window —
-every source is an HTTP client. It finishes with a macOS notification summarising what
+Runs `scripts/daily.sh` (`pilot run`, then `pilot apply --submit`) daily at 09:00,
+logging to `pilot.log`. It finishes with a macOS notification summarising what
 is waiting, and stays silent when there is nothing to review and nothing due.
 
 ## Tests
 
     uv run pytest
 
-204 tests. No network, no browser, no sockets. Source parsers run against recorded
+672 tests. No network, no browser, no sockets. Every test runs as the made-up candidate in `tests/fixtures/` (see `tests/conftest.py`), never your own files. Source parsers run against recorded
 fixtures in `tests/fixtures/`; when a site changes its response shape, those tests fail
 loudly. The server is tested by driving its handler directly.
 
@@ -298,9 +322,8 @@ uv run pilot apply --submit         # LIVE: needs policy.submit: true in applica
   `pilot apply --submit --attended` waits for you to type the code. A held
   application was never sent, so it is retried on the next run.
 - **Daily**: `scripts/daily.sh` (fetch, gate, score, then `apply --submit`) runs
-  at 9:00 via `~/Library/LaunchAgents/com.seeram.jobsearchpilot.plist`; output
-  in `pilot.log`. Stop it with
-  `launchctl bootout gui/$(id -u)/com.seeram.jobsearchpilot`.
+  at 9:00 via the launchd agent installed under Schedule; output in `pilot.log`.
+  Stop it with `launchctl bootout gui/$(id -u)/local.jobsearchpilot`.
 - **Written answers** ("Why do you want to join?") are written from the resume
   by the model and must pass the tailoring anti-fabrication checks; otherwise
   the application is parked.

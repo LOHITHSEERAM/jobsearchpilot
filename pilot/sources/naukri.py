@@ -6,7 +6,7 @@ source opens Naukri's own pages in the pilot's Chrome (pilot.chrome, logged in
 once with `pilot login`) and keeps the JSON those pages fetch:
 
   /jobapi/v3/search              one search results page (20 listings)
-  /recommendapi/.../combined     Naukri's recommendations for his profile
+  /recommendapi/.../combined     Naukri's recommendations for the logged-in profile
   /jobapi/v4/job/<id>            one job's full description
 
 Only "Quick apply" listings are kept: those are applied to on Naukri itself. A
@@ -24,19 +24,16 @@ ones Naukri serves his logged-in browser, and the moment one shows a captcha or
 """
 import os
 import random
+import re
 import time
 from datetime import date, datetime, timedelta, timezone
 
+from .. import applicant
 from ..models import Job
 from .greenhouse import strip_html
 
-SEARCHES = ["senior backend engineer", "staff software engineer", "platform engineer",
-            "senior software engineer java", "ai platform engineer",
-            "distributed systems engineer",
-            # 2026-11-30, asked for more jobs: the titles Naukri postings use.
-            "backend developer", "senior java developer", "sde 3", "senior software engineer",
-            "lead software engineer", "ai engineer"]
-CITY = "bangalore"
+# Naukri's URL spelling of a city, where it is not the usual one.
+CITY_SLUGS = {"bengaluru": "bangalore", "gurugram": "gurgaon"}
 JOB_AGE_DAYS = 7
 BASE = "https://www.naukri.com"
 SEARCH_URL = BASE + "/{slug}-jobs-in-{city}?experience={years}&jobAge={days}"
@@ -220,6 +217,17 @@ def _known():
                                 posted_at=r["posted_at"], jd_text=r["jd_text"]) for r in rows}
 
 
+def search_terms(facts):
+    """applicant.yaml search.keywords, as Naukri searches them (shared with LinkedIn)."""
+    return [keyword.lower() for keyword in applicant.search_keywords(facts)]
+
+
+def search_cities(facts):
+    """Each accepted city once, as the slug in Naukri's search URL."""
+    return [CITY_SLUGS.get(city.lower(), re.sub(r"\s+", "-", city.lower()))
+            for city in applicant.search_cities(facts)]
+
+
 def _years():
     try:
         from .. import applicant
@@ -244,15 +252,16 @@ def fetch(log=print, context=None):
     page = context.new_page()
     try:
         items, logged_out = {}, False
-        years = _years()
-        for keyword in SEARCHES:
-            url = SEARCH_URL.format(slug=keyword.replace(" ", "-"), city=CITY, years=years,
-                                    days=JOB_AGE_DAYS)
-            for body in _capture(page, url, "/jobapi/v3/search"):
-                logged_out |= body.get("isLoggedIn") is False
-                for item in parse_listings(body):
-                    items.setdefault(item["job_id"], item)
-            _pause()
+        years, facts = _years(), applicant.settings()
+        for city in search_cities(facts):
+            for keyword in search_terms(facts):
+                url = SEARCH_URL.format(slug=keyword.replace(" ", "-"), city=city, years=years,
+                                        days=JOB_AGE_DAYS)
+                for body in _capture(page, url, "/jobapi/v3/search"):
+                    logged_out |= body.get("isLoggedIn") is False
+                    for item in parse_listings(body):
+                        items.setdefault(item["job_id"], item)
+                _pause()
         for body in _capture(page, RECOMMENDED_URL, "/recommendapi/"):
             for item in parse_listings(body):
                 items.setdefault(item["job_id"], item)

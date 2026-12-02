@@ -109,7 +109,7 @@ def location_ok(facts, job):
         return True
     if GENERIC_PLACE.match(forms.norm(job.get("location"))):
         description = forms.norm(job.get("jd_text"))[:30000]
-        cities = [forms.norm(c) for c in (facts.get("location") or {}).get("accepted_cities") or []]
+        cities = [forms.norm(c) for c in applicant.accepted_cities(facts)]
         return any(c and re.search(rf"\b{re.escape(c)}\b", description) for c in cities) \
             or bool(re.search(r"\bremote\b", description))
     return False

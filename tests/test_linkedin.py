@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pilot import applicant
 from pilot.sources import linkedin
 
 FIXTURE = (Path(__file__).parent / "fixtures" / "linkedin_cards.html").read_text()
@@ -67,27 +68,38 @@ def test_parse_jd_returns_empty_when_description_is_missing():
 
 # --- coverage: the budget, not LinkedIn, was the constraint ----------------
 
-def test_searches_cover_the_ai_platform_titles():
-    """Those roles are titled inconsistently, so a generic backend search never
-    reaches them - and that intersection is where he is scarce."""
-    joined = " ".join(linkedin.KEYWORDS).lower()
-    assert "ai%20platform" in joined
-    assert "agent%20infrastructure" in joined
-    assert len(linkedin.KEYWORDS) >= 12
+def test_searches_are_the_candidates_keywords_url_encoded():
+    """applicant.yaml search.keywords, so a candidate whose specialty a generic
+    backend search never reaches ("AI Platform Engineer") can name it."""
+    assert linkedin.search_keywords(applicant.settings()) == [
+        "Senior%20Backend%20Engineer", "AI%20Platform%20Engineer", "SDE%203"]
 
 
-def test_searches_stay_in_his_cities():
-    """Bengaluru only since 2026-11-28 ("India" is there for remote roles): a
-    search grid spent on Hyderabad finds jobs the apply step will refuse."""
-    joined = " ".join(linkedin.LOCATIONS).lower()
-    assert "bengaluru" in joined
-    assert "hyderabad" not in joined
+def test_without_keywords_the_search_uses_generic_titles():
+    assert linkedin.search_keywords({}) == [
+        k.replace(" ", "%20") for k in applicant.DEFAULT_KEYWORDS]
+
+
+def test_searches_stay_in_the_candidates_cities():
+    """One search per accepted city, then "India" for remote roles. Bangalore
+    and Bengaluru are one city: a second search would spend budget on the same
+    jobs, and a search in a city the candidate does not accept finds jobs the
+    apply step will refuse (Hyderabad, until 2026-11-28)."""
+    facts = {"address": {"city": "Bengaluru", "state": "Karnataka", "country": "India"},
+             "location": {"accepted_cities": ["Bengaluru", "Bangalore"]}}
+    assert linkedin.search_locations(facts) == ["Bengaluru%2C%20Karnataka%2C%20India", "India"]
+    facts["location"]["accepted_cities"] = ["Pune", "Bangalore"]
+    assert linkedin.search_locations(facts) == [
+        "Pune%2C%20India", "Bengaluru%2C%20Karnataka%2C%20India", "India"]
 
 
 def test_budget_default_is_large_enough_for_the_search_grid():
     """search pages = keywords x locations x pages. If the budget cannot cover
-    that plus a description each, the source silently truncates."""
-    grid = len(linkedin.KEYWORDS) * len(linkedin.LOCATIONS) * 2
+    that plus a description each, the source silently truncates. Fourteen
+    keywords and one city is the largest grid in use (2026-12-02)."""
+    facts = {"search": {"keywords": [f"title {i}" for i in range(14)]},
+             "location": {"accepted_cities": ["Bengaluru"]}}
+    grid = len(linkedin.search_keywords(facts)) * len(linkedin.search_locations(facts)) * 2
     assert linkedin._default_budget() > grid
 
 
@@ -136,8 +148,8 @@ def test_a_timed_out_description_costs_one_job_not_the_run(monkeypatch):
     discarded all 196 jobs the search phase had already found."""
     import httpx
     monkeypatch.setattr(linkedin, "_delay", lambda: None)
-    monkeypatch.setattr(linkedin, "KEYWORDS", ["a"])
-    monkeypatch.setattr(linkedin, "LOCATIONS", ["b"])
+    monkeypatch.setattr(linkedin, "search_keywords", lambda facts: ["a"])
+    monkeypatch.setattr(linkedin, "search_locations", lambda facts: ["b"])
     seen = {"n": 0}
 
     def handler(request):
@@ -158,8 +170,8 @@ def test_a_timed_out_description_costs_one_job_not_the_run(monkeypatch):
 def test_a_failing_search_page_does_not_end_the_run(monkeypatch):
     import httpx
     monkeypatch.setattr(linkedin, "_delay", lambda: None)
-    monkeypatch.setattr(linkedin, "KEYWORDS", ["a", "b"])
-    monkeypatch.setattr(linkedin, "LOCATIONS", ["c"])
+    monkeypatch.setattr(linkedin, "search_keywords", lambda facts: ["a", "b"])
+    monkeypatch.setattr(linkedin, "search_locations", lambda facts: ["c"])
     calls = {"n": 0}
 
     def handler(request):
@@ -177,8 +189,8 @@ def test_a_failing_search_page_does_not_end_the_run(monkeypatch):
 def test_budget_truncation_is_reported_not_silent(monkeypatch):
     import httpx
     monkeypatch.setattr(linkedin, "_delay", lambda: None)
-    monkeypatch.setattr(linkedin, "KEYWORDS", ["a"])
-    monkeypatch.setattr(linkedin, "LOCATIONS", ["b"])
+    monkeypatch.setattr(linkedin, "search_keywords", lambda facts: ["a"])
+    monkeypatch.setattr(linkedin, "search_locations", lambda facts: ["b"])
 
     def handler(request):
         if "seeMoreJobPostings" in str(request.url):

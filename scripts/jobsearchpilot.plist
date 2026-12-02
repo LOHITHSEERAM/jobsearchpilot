@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- A template: install it with the two commands under "Daily run" in README.md,
+     which put this checkout's path in place of __REPO__. -->
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.seeram.jobsearchpilot</string>
+  <key>Label</key><string>local.jobsearchpilot</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
     <string>-lc</string>
-    <string>/Users/lohithseeram/jobsearchpilot/scripts/daily.sh</string>
+    <string>__REPO__/scripts/daily.sh</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
   <key>StandardOutPath</key>
-  <string>/Users/lohithseeram/jobsearchpilot/pilot.log</string>
+  <string>__REPO__/pilot.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/lohithseeram/jobsearchpilot/pilot.log</string>
+  <string>__REPO__/pilot.log</string>
   <key>RunAtLoad</key><false/>
 </dict>
 </plist>

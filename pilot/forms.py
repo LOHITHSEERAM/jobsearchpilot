@@ -331,8 +331,10 @@ def foreign_country_in(label):
 
 
 def job_in_accepted_city(facts, job):
+    """In an accepted city, under any of its names ("BLR" is Bengaluru), the
+    same test the job filter applies."""
     location = norm((job or {}).get("location"))
-    cities = [norm(c) for c in (facts.get("location") or {}).get("accepted_cities") or []]
+    cities = [norm(c) for c in applicant.accepted_cities(facts)]
     return any(city and city in location for city in cities)
 
 

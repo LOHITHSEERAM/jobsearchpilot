@@ -10,6 +10,7 @@ in an employer's ATS, so "blank and parked" is always the cheaper mistake.
 The file is plain YAML so it can be read and corrected by hand. `pilot
 applicant` prints what is on file with the personal values redacted.
 """
+import functools
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -80,6 +81,98 @@ def load(path=None):
             raise ApplicantError(f"{path.name}: answers[{i}].question is not a valid pattern: {error}")
     data["policy"] = {**DEFAULT_POLICY, **(data.get("policy") or {})}
     return data
+
+
+@functools.lru_cache(maxsize=1)
+def settings():
+    """applicant.yaml for the job search (filter, site searches, scoring), read
+    once per process, or {} when there is none. `pilot` refuses to run the
+    search without it (cli.check_setup), so {} only reaches library callers."""
+    try:
+        return load()
+    except Exception:
+        return {}
+
+
+def search_gaps(facts):
+    """What the job search needs from applicant.yaml that is not there."""
+    gaps = []
+    if not accepted_cities(facts):
+        gaps.append("location.accepted_cities")
+    if total_years(facts) is None:
+        gaps.append("work.total_years")
+    return gaps
+
+
+def total_years(facts):
+    """Whole years of experience on file, or None. Sets the over-spec cap, the
+    seniority floor and the scorer's years ceiling."""
+    years = _get(facts, "work", "total_years")
+    if isinstance(years, bool) or not isinstance(years, (int, float)):
+        return None
+    return int(years)
+
+
+# The same city under the other names postings use for it, so "BLR" or
+# "Gurgaon" counts whichever spelling applicant.yaml lists.
+CITY_ALIASES = (
+    ("bengaluru", "bangalore", "blr"),
+    ("hyderabad", "secunderabad", "hyd"),
+    ("gurugram", "gurgaon"),
+    ("mumbai", "bombay"),
+    ("chennai", "madras"),
+    ("kolkata", "calcutta"),
+)
+
+
+def _names(city):
+    """Every name of a city, lowercased: ("bengaluru", "bangalore", "blr")."""
+    city = str(city or "").strip().lower()
+    return next((group for group in CITY_ALIASES if city in group), (city,))
+
+
+def _listed(facts):
+    return [str(c).strip() for c in (facts.get("location") or {}).get("accepted_cities") or []
+            if str(c).strip()]
+
+
+def accepted_cities(facts):
+    """location.accepted_cities, lowercased, plus the other names of each city."""
+    out = [city.lower() for city in _listed(facts)]
+    for city in _listed(facts):
+        out += _names(city)
+    return list(dict.fromkeys(out))
+
+
+def search_cities(facts):
+    """Each accepted city once, as applicant.yaml spells it: the cities to search."""
+    out = {}
+    for city in _listed(facts):
+        out.setdefault(_names(city), city)
+    return list(out.values())
+
+
+def search_places(facts):
+    """Each search city as a place a job board geocodes: the full address for the
+    home city ("Bengaluru, Karnataka, India"), "<city>, India" for the others."""
+    home = _names((facts.get("address") or {}).get("city"))
+    return [city_text(facts) if _names(city) == home else f"{city}, India"
+            for city in search_cities(facts)]
+
+
+# Titles to search LinkedIn and Naukri for when applicant.yaml names none.
+DEFAULT_KEYWORDS = ("Senior Software Engineer", "Senior Backend Engineer",
+                    "Backend Developer", "Platform Engineer")
+
+
+def search_keywords(facts):
+    keywords = [str(k).strip() for k in (facts.get("search") or {}).get("keywords") or []]
+    return [k for k in keywords if k] or list(DEFAULT_KEYWORDS)
+
+
+def preferences(facts):
+    """What the candidate is looking for, in their words, for the scorer."""
+    return str(facts.get("preferences") or "").strip()
 
 
 def full_name(facts):

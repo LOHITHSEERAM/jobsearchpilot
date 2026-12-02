@@ -11,20 +11,21 @@ Microsoft moved its careers site to Eightfold (apply.careers.microsoft.com);
 Ten results a page, no description in the list. The host answers 429 after a
 handful of quick requests (observed 2026-11-30), so every call is paced and a
 429 is waited out, like the Workday source. Token is "<host>/<domain>".
-Applying needs a login on the employer's site, so these jobs go on his own list.
+Applying needs a login on the employer's site, so these jobs go on the
+apply-yourself list. The search location is the first city in applicant.yaml
+location.accepted_cities.
 """
 import time
 from datetime import datetime, timezone
 
 import httpx
 
-from .. import filter as jobfilter
+from .. import applicant, filter as jobfilter
 from ..models import Job
 from .greenhouse import strip_html
 
 SEARCH_URL = "https://{host}/api/pcsx/search"
 DETAIL_URL = "https://{host}/api/pcsx/position_details"
-LOCATION = "Bengaluru, Karnataka, India"
 DEFAULT_SEARCH = "engineer"
 PAGE = 10
 MAX_PAGES = 15
@@ -69,9 +70,16 @@ def worth_a_detail_call(position):
             and jobfilter.location_ok(place, ""))
 
 
+def search_location(facts):
+    """The first accepted city as a place Eightfold geocodes, else all of India."""
+    places = applicant.search_places(facts)
+    return places[0] if places else "India"
+
+
 def fetch(token, company, search=None, client=None, sleep=time.sleep):
     host, domain = parse_token(token)
     query = DEFAULT_SEARCH if search is None else search
+    location = search_location(applicant.settings())
     owned = client is None
     client = client or httpx.Client(headers=HEADERS, timeout=30.0, follow_redirects=True)
     try:
@@ -80,7 +88,7 @@ def fetch(token, company, search=None, client=None, sleep=time.sleep):
             if page:
                 sleep(PAUSE)
             data = _get(client, SEARCH_URL.format(host=host),
-                        {"domain": domain, "query": query, "location": LOCATION,
+                        {"domain": domain, "query": query, "location": location,
                          "start": page * PAGE, "sort_by": "timestamp"}, sleep)
             batch = data.get("positions") or []
             positions.extend(batch)

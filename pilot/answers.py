@@ -13,16 +13,16 @@ import re
 
 from . import resume, scorer, tailor
 
-SYSTEM = """You answer job application questions on behalf of one candidate, in his voice
-(first person), using ONLY facts stated in his resume below. The answer is submitted to a
-real employer under his real name.
+SYSTEM = """You answer job application questions on behalf of one candidate, in their voice
+(first person), using ONLY facts stated in their resume below. The answer is submitted to a
+real employer under their real name.
 
 Rules:
 - Never invent an employer, title, date, number, metric, technology, certification or
   responsibility. If the resume does not support an answer, reply exactly CANNOT_ANSWER.
 - Plain sentences. No em dashes, no bullet points, no headings, no greetings or sign-offs.
 - Two to four sentences unless a shorter limit is given. Specific beats enthusiastic:
-  connect one or two concrete things from his resume to what the role describes.
+  connect one or two concrete things from their resume to what the role describes.
 - For a "how many years of experience with X" question, reply with ONLY a whole number:
   the years spanned by the dated roles in the resume whose text explicitly mentions X.
   If no role mentions X, reply CANNOT_ANSWER.

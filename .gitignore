@@ -5,14 +5,16 @@ __pycache__/
 pilot.db
 index.html
 pilot.log
+pilot-serve.log
 .pytest_cache/
 chrome-profiles/
 .idea/
 resumes/
 
-# recon dumps, personal applicant facts, per-application audit trail
+# recon dumps, personal applicant facts and scoring examples, per-application audit trail
 .recon/
-applicant.yaml
+/applicant.yaml
+/scoring-examples.md
 applications/
 
 # local-only: editor agent config (holds API keys), personal resume notes, scratch db, macOS junk

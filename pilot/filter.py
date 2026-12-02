@@ -1,11 +1,9 @@
-import functools
 import os
 import re
 from datetime import date, timedelta
 
-from . import knockout
+from . import applicant, knockout
 
-CITY_RE = re.compile(r"\b(hyderabad|secunderabad|hyd|bengaluru|bangalore|blr)\b", re.I)
 REMOTE_RE = re.compile(r"\bremote\b", re.I)
 INDIA_RE = re.compile(r"\bindia\b", re.I)
 
@@ -144,10 +142,15 @@ def location_ok(location, jd_text=""):
     Eligibility is now a declared field, not an inference. A country-locked
     posting is rejected even when it says "Remote"; a worldwide or EOR posting is
     accepted even when it does not say "India".
+
+    The cities are applicant.yaml's location.accepted_cities, under every name
+    postings use for them ("BLR" is Bengaluru), so the filter, the site searches
+    and the apply step agree on where the candidate will work.
     """
     if not location and not jd_text:
         return False
-    if CITY_RE.search(location or ""):
+    cities = city_re()
+    if cities and cities.search(location or ""):
         return True
 
     blob = f"{location or ''} {jd_text or ''}"
@@ -156,9 +159,22 @@ def location_ok(location, jd_text=""):
     if REMOTE_RE.search(location or "") and INDIA_RE.search(location or ""):
         return True
     # Deliberately NOT a bare `india in location` fallback: that would widen the
-    # filter from "Hyderabad / Bengaluru / remote" to every city in the country.
+    # filter from the accepted cities and remote to every city in the country.
     # Only remote postings get in on an eligibility signal alone.
     return bool(REMOTE_RE.search(blob) and knockout.INDIA_OK_RE.search(blob))
+
+
+def city_re():
+    """The accepted cities as one pattern, or None when applicant.yaml lists none."""
+    cities = applicant.accepted_cities(applicant.settings())
+    if not cities:
+        return None
+    return re.compile(r"\b(" + "|".join(map(re.escape, cities)) + r")\b", re.I)
+
+
+def candidate_years():
+    """applicant.yaml work.total_years, or None."""
+    return applicant.total_years(applicant.settings())
 
 
 def years_lower_bound(title):
@@ -166,15 +182,16 @@ def years_lower_bound(title):
     return int(match.group(1)) if match else None
 
 
-# How many years a posting may demand before it is over-spec. He has 7.
+# How many years past the candidate's own (work.total_years) a posting may
+# demand before it is over-spec.
 #
-# Eight, not seven, measured on real data 2026-11-23: a cap of 7 removed 22 of
-# 77 review-bar postings against 7 at a cap of 8, and the extra 15 were all
-# asking for exactly eight - Sarvam AI (89), DeepIntent (88), Twilio (85),
-# Morgan Stanley (85), Okta, Zscaler. Losing a role by one stated year is a
-# worse error than reading one. A cap of 8 still drops every genuine 9-10 year
-# wall. Override with PILOT_MAX_YEARS.
-DEFAULT_MAX_YEARS = 8
+# One, measured on real data 2026-11-23 with seven years on file: a cap of 7
+# removed 22 of 77 review-bar postings against 7 at a cap of 8, and the extra
+# 15 were all asking for exactly eight - Sarvam AI (89), DeepIntent (88), Twilio
+# (85), Morgan Stanley (85), Okta, Zscaler. Losing a role by one stated year is
+# a worse error than reading one. A cap of 8 still drops every genuine 9-10
+# year wall. Override the cap itself with PILOT_MAX_YEARS.
+OVER_SPEC_SLACK = 1
 
 # A requirement is realistically 1-20 years. Anything larger is prose about the
 # company ("we have done that for 90 years"), not a bar the candidate must clear.
@@ -195,8 +212,9 @@ def required_years(text):
     Every "N years" mention contributes its lower bound, and the largest of
     those wins: a JD asking "3+ years Kubernetes" and "10+ years overall" is
     gated by the ten. Reading the top of a range instead would throw away
-    "7-10 years" and "8-12 years" postings he is squarely qualified for - on the
-    real data that was four of the five highest-scoring matches.
+    "7-10 years" and "8-12 years" postings a seven-year candidate is squarely
+    qualified for - on the real data that was four of the five highest-scoring
+    matches.
     """
     bounds = [int(m.group(1)) for m in YEARS_RANGE_RE.finditer(text or "")
               if int(m.group(1)) <= PLAUSIBLE_MAX_YEARS]
@@ -204,47 +222,58 @@ def required_years(text):
 
 
 def max_years():
+    """The most years a posting may ask for, or None (no cap) when the
+    candidate's years are not on file."""
     try:
-        return int(os.getenv("PILOT_MAX_YEARS", DEFAULT_MAX_YEARS))
-    except ValueError:
-        return DEFAULT_MAX_YEARS
+        return int(os.environ["PILOT_MAX_YEARS"])
+    except (KeyError, ValueError):
+        years = candidate_years()
+        return None if years is None else years + OVER_SPEC_SLACK
 
 
 def experience_ok(title, jd_text="", cap=None):
-    """Reject a posting whose minimum demand is past what he can claim.
+    """Reject a posting whose minimum demand is past what the candidate can claim.
 
     A posting that states no years requirement passes: silence is not a wall,
     and most postings never name a number at all.
     """
     low = required_years(f"{title or ''}\n{jd_text or ''}")
-    return low is None or low <= (max_years() if cap is None else cap)
+    cap = max_years() if cap is None else cap
+    return low is None or cap is None or low <= cap
 
 
-# Sai, 2026-11-27: senior roles asking 5-7 years are where he gets shortlisted;
-# staff/lead/principal titles and 8+ year asks are reaches at good product
-# companies. A nudge on the apply priority, not a filter: a staff role that fits
-# much better than anything else still goes out.
+# Sai, 2026-11-27, with seven years: senior roles asking 5-7 years are where he
+# gets shortlisted; staff/lead/principal titles and 8+ year asks are reaches at
+# good product companies. So: asks within two years below the candidate's own
+# are a plus, asks above them a minus. A nudge on the apply priority, not a
+# filter: a staff role that fits much better than anything else still goes out.
 STRETCH_TITLE_RE = re.compile(r"\b(staff|principal|lead|distinguished)\b", re.I)
 LEVEL_NUDGE = 5
+SWEET_SPOT_YEARS = 2
 
 
 def level_nudge(title, jd_text=""):
     """Points to add to the fit score when deciding what to apply to first."""
     if STRETCH_TITLE_RE.search(title or ""):
         return -LEVEL_NUDGE
-    years = required_years(f"{title or ''}\n{jd_text or ''}")
-    if years is None:
+    years, have = required_years(f"{title or ''}\n{jd_text or ''}"), candidate_years()
+    if years is None or have is None:
         return 0
-    if years >= 8:
+    if years > have:
         return -LEVEL_NUDGE
-    return LEVEL_NUDGE if years >= 5 else 0
+    return LEVEL_NUDGE if years >= have - SWEET_SPOT_YEARS else 0
+
+
+# A title that itself asks for fewer years than this many below the candidate's
+# is a junior posting: "Business Intelligence Engineer (2-4 years)" for seven.
+JUNIOR_GAP_YEARS = 3
 
 
 def seniority_ok(title):
     if EXCLUDE_LEVEL_RE.search(title or ""):
         return False
-    low = years_lower_bound(title)
-    return low is None or low >= 4
+    low, have = years_lower_bound(title), candidate_years()
+    return low is None or have is None or low >= have - JUNIOR_GAP_YEARS
 
 
 def function_ok(title):
@@ -273,7 +302,7 @@ def company_ok(company, jd_text=""):
 
 
 # Sai, 2026-11-28: "skip jobs below my current ctc". A posting that states its pay
-# and tops out below his current CTC (applicant.yaml compensation.current_lpa) is
+# and tops out below the current CTC (applicant.yaml compensation.current_lpa) is
 # dropped. Only a rupee figure in the same sentence as a pay word counts: "Salary:
 # 25-40 Lacs" (Naukri), "Compensation Range: ₹6-10 LPA", "Base Pay Range
 # ₹33,23,700-₹40,62,300 INR". A posting that hides its pay passes, and so does one
@@ -340,15 +369,10 @@ def stated_pay_lpa(text):
     return max(tops) if tops else None
 
 
-@functools.lru_cache(maxsize=1)
 def pay_floor():
-    """His current CTC in lakhs a year, or None (no pay rule) when it is not on file."""
-    try:
-        from . import applicant
-        value = applicant.current_ctc_lpa(applicant.load())
-        return float(value) if value else None
-    except Exception:            # no or broken applicant.yaml: fetching still works
-        return None
+    """The current CTC in lakhs a year, or None (no pay rule) when it is not on file."""
+    value = applicant.current_ctc_lpa(applicant.settings())
+    return float(value) if value else None
 
 
 def pay_ok(text, floor=None):

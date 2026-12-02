@@ -62,7 +62,7 @@ def full_pdf(tmp_path_factory):
 
 
 def test_every_master_bullet_extracts_cleanly_wherever_a_cut_puts_it(full_pdf):
-    violations = contract.check(full_pdf, max_pages=None)
+    violations = contract.check(full_pdf, contract.record(master_doc()), max_pages=None)
     assert violations == [], "\n".join(["full-view contract violations:"] + violations)
 
 
@@ -72,7 +72,7 @@ def test_no_wrapped_line_anywhere_in_the_master_looks_like_a_header(full_pdf):
     text, _ = contract.extract(full_pdf)
     headers, lookalikes = contract.header_shaped(contract._experience_block(text))
     assert lookalikes == []
-    assert len(headers) == contract.EXPECTED_EMPLOYERS
+    assert len(headers) == len(master_doc()["jobs"])
 
 
 def test_the_master_itself_compiles_for_reading(tmp_path):
@@ -113,7 +113,7 @@ def test_each_role_cut_fits_two_pages_and_keeps_its_mix(key, tmp_path):
     doc = master_doc()
     kind, share = roletypes.focus(key)
     text, keep = fit.cut(doc, focus=kind, share=share)
-    assert contract.check(compile_text(text, tmp_path)) == []
+    assert contract.check(compile_text(text, tmp_path), contract.record(doc)) == []
     kept = [b for b in resume.bullets(doc) if b["id"] in keep]
     on = sum(kind in b["kinds"] for b in kept)
     assert 0.4 <= on / len(kept) <= 0.8, (on, len(kept))
@@ -129,7 +129,7 @@ def test_each_role_cut_fits_two_pages_and_keeps_its_mix(key, tmp_path):
 
 
 def test_master_resume_satisfies_the_contract(master_pdf):
-    violations = contract.check(master_pdf)
+    violations = contract.check(master_pdf, contract.record(master_doc()))
     assert violations == [], "\n".join(["PDF contract violations:"] + violations)
 
 
@@ -145,8 +145,9 @@ def test_parser_sees_one_entry_per_real_employer_not_sixteen(master_pdf):
     headers = [l.strip() for l in block.splitlines()
                if l.strip() and not l.strip().startswith(contract.BULLET)
                and contract.EMPLOYER_RE.match(l.strip())]
-    assert len(headers) == contract.EXPECTED_EMPLOYERS, \
-        f"expected {contract.EXPECTED_EMPLOYERS} employer lines, got {len(headers)}: {headers}"
+    expected = len(master_doc()["jobs"])
+    assert len(headers) == expected, \
+        f"expected {expected} employer lines, got {len(headers)}: {headers}"
     for company in ("Kotak", "Zeta", "PayPal", "Tata Consultancy"):
         assert any(company in h for h in headers), f"{company} missing from {headers}"
 
@@ -232,6 +233,9 @@ BODY = textwrap.dedent('''\
     ''')
 
 
+SYNTHETIC = ("Sai Lohith Seeram", 1)        # contract.record() of BODY below
+
+
 def _write(tmp_path, footer="", marker="[•]", projects=""):
     tmp_path.mkdir(parents=True, exist_ok=True)
     src = tmp_path / "r.typ"
@@ -247,8 +251,8 @@ def test_catches_undated_project_headers(tmp_path):
         '#proj("FlowSense, a Service Mesh Observability Platform")\n'
         "- Built the thing that does the thing"))
 
-    clean = contract.check(compile_typst(good, tmp_path / "a"))
-    dirty = contract.check(compile_typst(bad, tmp_path / "b"))
+    clean = contract.check(compile_typst(good, tmp_path / "a"), SYNTHETIC)
+    dirty = contract.check(compile_typst(bad, tmp_path / "b"), SYNTHETIC)
     assert not any("header-shaped" in v for v in clean)
     assert any("header-shaped" in v or "employer lines" in v for v in dirty), \
         f"an undated #proj header went undetected; violations were {dirty}"
@@ -258,7 +262,7 @@ def test_catches_a_running_footer(tmp_path):
     src = _write(tmp_path / "f",
                  footer=', footer: context [#counter(page).display() / 2]',
                  projects="- Built the thing")
-    violations = contract.check(compile_typst(src, tmp_path / "f"))
+    violations = contract.check(compile_typst(src, tmp_path / "f"), SYNTHETIC)
     assert any("page-number" in v for v in violations)
 
 
@@ -275,7 +279,7 @@ def test_catches_a_tilde_read_as_a_non_breaking_space(tmp_path):
     """`~` is a non-breaking space in Typst markup. Writing "~10x" meaning
     "about 10x" silently drops the word and leaves a stray U+00A0."""
     src = _write(tmp_path / "t", projects="- Raised throughput ~10x in one quarter")
-    violations = contract.check(compile_typst(src, tmp_path / "t"))
+    violations = contract.check(compile_typst(src, tmp_path / "t"), SYNTHETIC)
     assert any("non-breaking space" in v for v in violations)
 
 

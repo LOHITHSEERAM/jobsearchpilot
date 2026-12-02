@@ -11,14 +11,16 @@ software-development roles in Bengaluru that day. One endpoint, no auth:
                              preferred_qualifications}]}
 
 The list already carries the full description, so there are no detail calls.
-Token is "<city>/<category>", e.g. "Bengaluru/software-development".
-Applying needs an Amazon login, so these jobs go on his own list.
+Token is "<city>/<category>", e.g. "Bengaluru/software-development". With no
+city ("/software-development") it searches each city in applicant.yaml
+location.accepted_cities. Applying needs an Amazon login, so these jobs go on
+the apply-yourself list.
 """
 from datetime import datetime
 
 import httpx
 
-from .. import filter as jobfilter
+from .. import applicant, filter as jobfilter
 from ..models import Job
 from .greenhouse import strip_html
 
@@ -70,8 +72,10 @@ def parse(payload, company):
 
 def fetch(token, company, client=None):
     city, _, category = (token or "").partition("/")
-    params = {"normalized_country_code[]": "IND", "normalized_city_name[]": city or "Bengaluru",
-              "result_limit": PAGE, "sort": "recent"}
+    cities = [city] if city else applicant.search_cities(applicant.settings())
+    params = {"normalized_country_code[]": "IND", "result_limit": PAGE, "sort": "recent"}
+    if cities:
+        params["normalized_city_name[]"] = cities
     if category:
         params["category[]"] = category
     owned = client is None

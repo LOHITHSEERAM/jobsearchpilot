@@ -4,9 +4,12 @@ import re
 import time
 from datetime import date
 
+from urllib.parse import quote
+
 import httpx
 from lxml import html as lxml_html
 
+from .. import applicant
 from ..models import Job
 
 SEARCH_URL = (
@@ -20,35 +23,21 @@ VIEW_URL = "https://in.linkedin.com/jobs/view/{job_id}"
 # Accompany Health, none of them in companies.yaml. Two keywords and two cities
 # was the binding constraint on that, not LinkedIn itself.
 #
-# The AI-platform terms matter most: that intersection is where he is scarce
-# rather than merely qualified, and those roles are titled inconsistently
-# ("AI Platform Engineer", "Agent Infrastructure", "LLMOps") so a generic
-# backend search never reaches them.
-KEYWORDS = [
-    "Senior%20Backend%20Engineer",
-    "Staff%20Software%20Engineer",
-    "Senior%20Software%20Engineer%20Java",
-    "Platform%20Engineer",
-    "AI%20Platform%20Engineer",
-    "Agent%20Infrastructure%20Engineer",
-    "Distributed%20Systems%20Engineer",
-    # Added 2026-11-30, when he asked for more jobs: the titles Indian postings
-    # actually use, which the English-style titles above miss.
-    "Senior%20Software%20Engineer",
-    "Backend%20Developer",
-    "SDE%203",
-    "Senior%20Java%20Developer",
-    "Lead%20Software%20Engineer",
-    "Member%20of%20Technical%20Staff",
-    "AI%20Engineer",
-]
-# Bengaluru only (his rule since 2026-11-28; the apply step already refuses other
-# cities). "India" stays for remote-in-India roles. Hyderabad was a third of the
-# search grid spent on jobs he would never be sent.
-LOCATIONS = [
-    "Bengaluru%2C%20Karnataka%2C%20India",
-    "India",
-]
+# The keywords are applicant.yaml search.keywords. List the titles postings
+# actually use, including inconsistently titled specialist roles ("AI Platform
+# Engineer", "Agent Infrastructure", "LLMOps") that a generic search never
+# reaches.
+def search_keywords(facts):
+    return [quote(keyword) for keyword in applicant.search_keywords(facts)]
+
+
+# Each accepted city once (Bangalore and Bengaluru are one search), then
+# "India" for remote-in-India roles. A search spent on a city the candidate
+# does not accept finds jobs the apply step will refuse: Hyderabad was a third
+# of the grid until 2026-11-28.
+def search_locations(facts):
+    return [quote(place) for place in applicant.search_places(facts)] + ["India"]
+
 
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -141,8 +130,9 @@ def fetch(max_pages=2, budget_limit=None, log=None):
     seen, cards = set(), []
 
     with httpx.Client(headers=headers, timeout=25.0, follow_redirects=True) as client:
-        for keywords in KEYWORDS:
-            for location in LOCATIONS:
+        facts = applicant.settings()
+        for keywords in search_keywords(facts):
+            for location in search_locations(facts):
                 for index in range(max_pages):
                     if budget.remaining <= 0:
                         break

@@ -13,6 +13,9 @@ import pytest
 
 from pilot import profile, resume, scorer
 
+# The real master: the tests that read it skip on any other machine.
+MASTER = os.path.expanduser("~/Sai_Lohith_Seeram_Resume.typ")
+
 SOURCE = '''#set text(size: 10pt)
 #align(center)[#text(size: 23pt, weight: 700)[Sai Lohith Seeram]]
 
@@ -88,25 +91,24 @@ def test_skills_and_education_are_carried_through(doc):
 
 
 def test_preferences_are_configuration_not_resume_content(doc):
-    """What he WANTS is not derivable from what he has DONE."""
-    text = profile.from_resume(doc, preferences="\nWHAT HE IS LOOKING FOR\nOnly Go roles.\n")
-    assert "Only Go roles." in text
-    assert "WHAT HE IS LOOKING FOR" in profile.from_resume(doc)
+    """What the candidate WANTS is not derivable from what they have DONE."""
+    text = profile.from_resume(doc, preferences="Only Go roles.\n")
+    assert text.endswith("WHAT THE CANDIDATE IS LOOKING FOR\nOnly Go roles.\n")
+    assert "LOOKING FOR" not in profile.from_resume(doc), "none written, none invented"
 
 
-def test_profile_weights_the_ai_infra_intersection():
-    """His scarce asset is agent/LLM work ON distributed systems, not either alone."""
-    text = profile.PREFERENCES.lower()
-    assert "mcp" in text and "kubernetes" in text
-    assert "intersection" in text
+def test_preferences_come_from_applicant_yaml():
+    """tests/fixtures: the made-up candidate's resume and applicant.yaml."""
+    text = profile.load()
+    assert "Testa Candidate. Based in Bengaluru, India." in text
+    assert "Domains that fit: payments, observability." in text
 
 
 # --- the live master, and the wiring --------------------------------------
 
-@pytest.mark.skipif(not os.path.exists(os.path.expanduser(
-    "~/Sai_Lohith_Seeram_Resume.typ")), reason="master resume not present")
+@pytest.mark.skipif(not os.path.exists(MASTER), reason="master resume not present")
 def test_live_profile_tracks_the_real_resume():
-    text = profile.load()
+    text = profile.load(MASTER)
     assert "Kotak" in text, "current employer missing from the scoring profile"
     assert "serving notice" not in text
     # Claims the old static profile invented that the resume cannot evidence.
@@ -114,7 +116,7 @@ def test_live_profile_tracks_the_real_resume():
         assert invented not in text, f"profile asserts {invented!r}, absent from the resume"
 
 
-def test_scorer_uses_the_derived_profile_and_falls_back_cleanly(monkeypatch):
+def test_scorer_uses_the_derived_profile_and_never_a_stand_in(monkeypatch):
     monkeypatch.setattr(profile, "load", lambda *a, **k: "DERIVED PROFILE\n")
     assert "DERIVED PROFILE" in scorer.system_blocks()[0]["text"]
 
@@ -122,8 +124,10 @@ def test_scorer_uses_the_derived_profile_and_falls_back_cleanly(monkeypatch):
         raise FileNotFoundError("no resume")
 
     monkeypatch.setattr(profile, "load", boom)
-    # A missing resume must degrade to the static profile, not kill the run.
-    assert "Sai Lohith Seeram" in scorer.system_blocks()[0]["text"]
+    # No resume, no scoring. A static stand-in profile used to rank every job
+    # for one specific engineer, whoever was running the pilot.
+    with pytest.raises(FileNotFoundError):
+        scorer.system_blocks()
 
 
 def test_home_city_is_read_from_the_masthead_not_hardcoded():
@@ -142,12 +146,9 @@ def test_home_city_falls_back_rather_than_guessing_a_city():
 
 
 def test_the_real_resume_profile_states_the_real_home_city():
-    from pilot.cli import resume_source
-
-    source = resume_source()
-    if not os.path.exists(source):
+    if not os.path.exists(MASTER):
         pytest.skip("master resume not present")
-    doc = resume.load(source)
+    doc = resume.load(MASTER)
     assert profile.candidate_home(doc).endswith(", India")
     header = profile.from_resume(doc).split("SUMMARY")[0]
     assert profile.candidate_home(doc) in header

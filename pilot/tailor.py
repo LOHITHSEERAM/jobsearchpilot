@@ -15,9 +15,9 @@ LENGTH_BAND = (0.7, 1.35)
 
 RULES = """
 You are tailoring one engineer's resume to one job description, or to one kind of role.
-The resume is real and goes to real employers under his real name.
+The resume is real and goes to real employers under their real name.
 
-The resume below is his long MASTER. It deliberately holds far more than fits on two
+The resume below is the candidate's long MASTER. It deliberately holds far more than fits on two
 pages. After you answer, code keeps your best-ranked bullets and cuts the rest until
 the resume fits on two pages, so your bullet_order IS the selection.
 
@@ -47,7 +47,7 @@ plus two stories says more than three stories.
 
 ON BALANCE
 The page keeps a mix whatever you rank. The role's focus (named under ROLE FOCUS) gets
-about the share stated there and leads; the rest of the page is his strongest other
+about the share stated there and leads; the rest of the page is the candidate's strongest other
 engineering. An AI role still shows system design, distributed systems and production
 depth, because that is what makes the AI work credible. So the order among the bullets
 OUTSIDE the focus matters as much: rank them by how well they show depth this employer
@@ -73,9 +73,10 @@ ON THE SUMMARY
 Three sentences, at most 70 words: a screener reads it in seconds. Lead with what this
 role is actually about. Use only facts
 already present in the resume below, and keep the emphasis markup style. Do not claim
-years of experience with anything the resume does not evidence. If you name his title,
-copy it exactly from the job header ("Senior Software Engineer (AVP grade)"); describe
-the work, never retitle him ("Senior backend engineer" is a title he never held). Do not add how often or
+years of experience with anything the resume does not evidence. If you name the candidate's
+title, copy it exactly from a job header in the resume, including any grade in brackets;
+describe the work, never retitle the candidate (a title no job header shows is a title
+they never held). Do not add how often or
 how widely something is used (daily, company-wide, millions of users) unless a bullet
 says it. Never borrow a capability from the job description that no bullet shows: if
 the job asks for something this resume does not evidence, leave it out of the summary.
@@ -423,7 +424,7 @@ def request_kwargs(model, doc, job, role=None):
     if role:
         kind, share = roletypes.focus(role)
         focus = (f'ROLE FOCUS: {FOCUS_TEXT.get(kind, kind)}, about {round(share * 100)}% '
-                 f"of the bullets; the rest is his strongest other engineering\n")
+                 f"of the bullets; the rest is the candidate's strongest other engineering\n")
     prompt = (f'ROLE: {job["title"]} at {job["company"]}\n'
               f'LOCATION: {job.get("location") or "unspecified"}\n'
               f'{focus}\n'

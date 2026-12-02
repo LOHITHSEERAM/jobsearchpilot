@@ -22,7 +22,8 @@ address:
 work:
   current_company: Current Employer
   current_title: Current Title
-  total_years: 7
+  total_years: 7        # whole years. Also sets the search: postings asking up to one
+                        # year more pass, and the scorer caps roles asking for more
   notice_period_days: 30
   skill_years:          # "How many years of X?" is answered only from here (or answers:)
     backend: 7
@@ -42,6 +43,9 @@ compensation:          # lakhs per annum, INR
   expected_lpa_max: 0
 location:
   base_city: Bengaluru
+  # Every city you will work in, under each spelling forms use. The job filter,
+  # the LinkedIn, Naukri, Amazon and Microsoft searches and the apply step all
+  # read this list (the filter also knows BLR, Gurgaon and other common names).
   accepted_cities: [Bengaluru, Bangalore]
   willing_to_relocate: false
   remote_ok: true
@@ -51,25 +55,44 @@ authorization:
   authorized_countries: [India]
   needs_sponsorship_in_india: false
 attestations:          # true/false; anything not listed is never answered for you
-  relatives_at_company: false
-  outside_business_activities: false
-  government_procurement: false
+  # relatives_at_company: false
+  # outside_business_activities: false
+  # government_procurement: false
 demographics:          # leave a key out to have it declined where a decline option exists
-  gender: Male
-  ethnicity: South Asian
-  hispanic_or_latino: false
-  veteran: false
-  disability: false
-  lgbtq: false
+  # gender: ""
+  # ethnicity: ""
+  # hispanic_or_latino: false
+  # veteran: false
+  # disability: false
+  # lgbtq: false
+# The job search. keywords: the titles LinkedIn and Naukri are searched for.
+search:
+  keywords:
+    - Senior Software Engineer
+    - Senior Backend Engineer
+    - Backend Developer
+    - Platform Engineer
+# What you are looking for, in your own words. The scorer reads it right after
+# your resume, so say what it cannot tell from the resume: level, cities, the
+# domains you want most, and what to rank down.
+preferences: |
+  Senior backend or platform roles at product companies in Bengaluru, or
+  India-eligible remote. Strong preference for engineering-led product companies
+  over IT services and staffing firms.
+
+  Domains that fit especially well: payments and fintech, developer platforms.
+
+  Rank down: pure frontend, mobile, QA and support roles; roles below senior;
+  people-management roles.
 # Your answers to specific questions no rule covers. `question` is a pattern
 # matched against the form label (lowercase); `answer` is typed, or picked when it
 # is one of the form's options. A whole number on a "years" question lands in
 # whichever range the form offers ("3-5 years"). These win over every rule.
-answers:
-  - question: "which jvm languages"
-    answer: Java
-  - question: "years .{0,30}distributed systems"
-    answer: 4
+answers: []
+  # - question: "which jvm languages"
+  #   answer: Java
+  # - question: "years .{0,30}distributed systems"
+  #   answer: 4
 policy:
   mode: auto                 # auto = by score; approved = only jobs you approve
   min_score: 80

@@ -1,0 +1,34 @@
+# A made-up candidate for the test suite. tests/conftest.py points every test
+# here, never at the applicant.yaml of whoever runs the suite.
+identity:
+  first_name: Testa
+  last_name: Candidate
+  email: testa@example.com
+  phone: "+91 9000000000"
+  phone_country_code: "+91"
+address:
+  city: Bengaluru
+  state: Karnataka
+  country: India
+work:
+  current_company: Acme Payments
+  current_title: Senior Software Engineer
+  total_years: 7
+  notice_period_days: 30
+compensation:
+  currency: INR
+  current_lpa: 43
+location:
+  base_city: Bengaluru
+  accepted_cities: [Bengaluru, Hyderabad]
+  willing_to_relocate: false
+  remote_ok: true
+  onsite_ok: true
+search:
+  keywords:
+    - Senior Backend Engineer
+    - AI Platform Engineer
+    - SDE 3
+preferences: |
+  Senior backend or platform roles at product companies in Bengaluru or
+  Hyderabad. Domains that fit: payments, observability.
