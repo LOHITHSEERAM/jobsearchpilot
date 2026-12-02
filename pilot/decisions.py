@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import date, timedelta
 
 from . import db
@@ -47,7 +48,7 @@ def set_status(conn, job_id, status, note=None, next_action_at=None):
     if next_action_at is None:
         next_action_at = existing.get("next_action_at")
         if status == "applied" and not next_action_at:
-            next_action_at = (date.today() + timedelta(days=NUDGE_DAYS)).isoformat()
+            next_action_at = (db.today() + timedelta(days=NUDGE_DAYS)).isoformat()
     if note is None:
         note = existing.get("note")
     conn.execute(
@@ -60,10 +61,36 @@ def set_status(conn, job_id, status, note=None, next_action_at=None):
     return get(conn, job_id)
 
 
+# Newest first, because a posting's age is the thing you cannot get back: India
+# software roles routinely take 500-2,000 applications within 72 hours and teams
+# pause the listing long before a high-scoring stale one is worth opening.
+# `PILOT_SORT=score` restores ranking by fit.
+#
+# `posted_at IS NULL` leads the sort so undated postings land at the BOTTOM
+# rather than the top - SQLite would otherwise order NULLs first.
+ORDER_BY_DATE = "j.posted_at IS NULL, j.posted_at DESC, s.score DESC"
+ORDER_BY_SCORE = "s.score DESC, j.posted_at IS NULL, j.posted_at DESC"
+
+
+def queue_order():
+    return ORDER_BY_SCORE if os.getenv("PILOT_SORT", "date").lower() == "score" \
+        else ORDER_BY_DATE
+
+
+def rows(conn, job_ids):
+    """Decoded scored rows for these job ids, best score first."""
+    if not job_ids:
+        return []
+    marks = ",".join("?" * len(job_ids))
+    found = conn.execute(f"{SELECT} WHERE j.id IN ({marks}) ORDER BY s.score DESC",
+                         list(job_ids)).fetchall()
+    return [_decode(r) for r in found]
+
+
 def review_queue(conn, min_score):
     rows = conn.execute(
         f"{SELECT} WHERE d.job_id IS NULL AND s.score >= ?"
-        " ORDER BY s.score DESC, j.posted_at DESC", (min_score,)
+        f" ORDER BY {queue_order()}", (min_score,)
     ).fetchall()
     return [_decode(r) for r in rows]
 
@@ -71,9 +98,18 @@ def review_queue(conn, min_score):
 def below_threshold(conn, min_score):
     rows = conn.execute(
         f"{SELECT} WHERE d.job_id IS NULL AND s.score < ?"
-        " ORDER BY s.score DESC", (min_score,)
+        f" ORDER BY {queue_order()}", (min_score,)
     ).fetchall()
     return [_decode(r) for r in rows]
+
+
+def reset_all(conn):
+    """Clear every recorded decision. Returns what was removed."""
+    before = {r[0]: r[1] for r in conn.execute(
+        "SELECT status, COUNT(*) FROM decisions GROUP BY status")}
+    conn.execute("DELETE FROM decisions")
+    conn.commit()
+    return before
 
 
 def pipeline(conn):
@@ -98,7 +134,7 @@ def by_status(conn, statuses):
 
 
 def nudges(conn, today=None):
-    stamp = (today or date.today()).isoformat()
+    stamp = (today or db.today()).isoformat()
     marks = ",".join("?" * len(ACTIVE))
     rows = conn.execute(
         f"{SELECT} WHERE d.status IN ({marks})"

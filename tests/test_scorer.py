@@ -12,15 +12,18 @@ def test_system_prefix_is_one_cached_block():
 def test_system_prefix_clears_the_2048_token_cache_minimum():
     text = scorer.system_blocks()[0]["text"]
     assert len(text) > 8200, (
-        f"prefix is {len(text)} chars; Opus 4.7 needs >2048 tokens (~8200 chars) "
+        f"prefix is {len(text)} chars; keep it well above every model's cache minimum (2048 tokens on Opus 4.7, 512 on Sonnet 5.5) "
         "or prompt caching silently will not engage"
     )
 
 
 def test_profile_states_seven_years_not_six():
-    text = scorer.system_blocks()[0]["text"]
-    assert "Seven years of experience" in text
-    assert "six years" not in text
+    """The profile is now generated from the resume, so this asserts the claim
+    rather than one spelling of it. Six years would under-sell him against the
+    years thresholds in the rubric below."""
+    text = scorer.system_blocks()[0]["text"].lower()
+    assert "seven years" in text or "7 years" in text
+    assert "six years" not in text and "6 years" not in text
 
 
 def test_rubric_caps_scores_by_years_gap():
@@ -126,3 +129,62 @@ def test_feedback_only_grows_the_prefix():
 def test_request_kwargs_threads_examples_through():
     kwargs = scorer.request_kwargs("model-x", "jd", CALLS)
     assert "Tekion" in kwargs["system"][0]["text"]
+
+
+# --- provider routing and refusals ------------------------------------------
+
+from types import SimpleNamespace as NS
+
+
+class _Messages:
+    def __init__(self, response):
+        self.response, self.calls = response, []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.response
+
+
+def _client(response):
+    plain, beta = _Messages(response), _Messages(response)
+    return NS(messages=plain, beta=NS(messages=beta)), plain, beta
+
+
+def _ok(text='{"score": 80}'):
+    return NS(stop_reason="end_turn", content=[NS(type="text", text=text)])
+
+
+def test_direct_api_sends_server_side_fallbacks(monkeypatch):
+    monkeypatch.setenv("PILOT_PROVIDER", "anthropic")
+    client, plain, beta = _client(_ok())
+    scorer.create_message(client, model="claude-sonnet-5-5", max_tokens=10, messages=[])
+    assert not plain.calls and len(beta.calls) == 1
+    assert beta.calls[0]["fallbacks"] == "default"
+    assert scorer.FALLBACK_BETA in beta.calls[0]["betas"]
+
+
+def test_foundry_keeps_the_plain_call(monkeypatch):
+    """Foundry has no server-side fallbacks; sending the field would 400."""
+    monkeypatch.setenv("PILOT_PROVIDER", "azure")
+    client, plain, beta = _client(_ok())
+    scorer.create_message(client, model="x", max_tokens=10, messages=[])
+    assert len(plain.calls) == 1 and not beta.calls
+    assert "fallbacks" not in plain.calls[0]
+
+
+def test_a_refusal_raises_a_named_error_not_stopiteration(monkeypatch):
+    """A declined request has no text block; next(...) used to raise a bare
+    StopIteration that read like a code bug."""
+    monkeypatch.setenv("PILOT_PROVIDER", "anthropic")
+    refused = NS(stop_reason="refusal", content=[],
+                 stop_details=NS(category="cyber"))
+    client, _, _ = _client(refused)
+    with pytest.raises(scorer.Refused, match="cyber"):
+        scorer.create_message(client, model="m", max_tokens=1, messages=[])
+
+
+def test_default_direct_model_is_sonnet_5_5(monkeypatch):
+    monkeypatch.setenv("PILOT_PROVIDER", "anthropic")
+    monkeypatch.delenv("PILOT_MODEL", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    assert scorer.build_client()[1] == "claude-sonnet-5-5"

@@ -1,0 +1,83 @@
+# Copy to applicant.yaml (gitignored) and fill in. `pilot applicant` checks it.
+# Every value here is typed into real employers' forms under your name: leave a
+# fact out rather than guess it. A required question with no fact behind it
+# parks that application for you instead of inventing an answer.
+identity:
+  first_name: Firstname
+  last_name: Lastname
+  preferred_name: Firstname
+  email: you@example.com
+  phone: "+91 9000000000"
+  phone_country_code: "+91"
+  linkedin: https://linkedin.com/in/you
+  github: ""
+  website: ""
+address:
+  line1: ""
+  line2: ""
+  city: Bengaluru
+  state: Karnataka
+  postal_code: ""
+  country: India
+work:
+  current_company: Current Employer
+  current_title: Current Title
+  total_years: 7
+  notice_period_days: 30
+  skill_years:          # "How many years of X?" is answered only from here (or answers:)
+    backend: 7
+    java: 5
+  employers: [Current Employer, Previous Employer]   # for "have you worked here before?"
+education:
+  degree: Bachelor of Engineering (B.E.)
+  degree_level: Bachelor's
+  discipline: Computer Science
+  school: Your College
+  start_year: 2015
+  graduation_year: 2019
+compensation:          # lakhs per annum, INR
+  currency: INR
+  current_lpa: 0         # also the pay floor: postings that state less are skipped
+  expected_lpa_min: 0
+  expected_lpa_max: 0
+location:
+  base_city: Bengaluru
+  accepted_cities: [Bengaluru, Bangalore]
+  willing_to_relocate: false
+  remote_ok: true
+  onsite_ok: true
+authorization:
+  citizenship: India
+  authorized_countries: [India]
+  needs_sponsorship_in_india: false
+attestations:          # true/false; anything not listed is never answered for you
+  relatives_at_company: false
+  outside_business_activities: false
+  government_procurement: false
+demographics:          # leave a key out to have it declined where a decline option exists
+  gender: Male
+  ethnicity: South Asian
+  hispanic_or_latino: false
+  veteran: false
+  disability: false
+  lgbtq: false
+# Your answers to specific questions no rule covers. `question` is a pattern
+# matched against the form label (lowercase); `answer` is typed, or picked when it
+# is one of the form's options. A whole number on a "years" question lands in
+# whichever range the form offers ("3-5 years"). These win over every rule.
+answers:
+  - question: "which jvm languages"
+    answer: Java
+  - question: "years .{0,30}distributed systems"
+    answer: 4
+policy:
+  mode: auto                 # auto = by score; approved = only jobs you approve
+  min_score: 80
+  daily_cap: 10
+  per_company_days: 30
+  write_free_text: true      # model-written answers, checked against your resume
+  tick_required_consents: true
+  resume: tailored_or_master   # tailored per job when the model is available, else master
+                               # (tailored_only: hold applications until tailored)
+  submit: false              # master switch; `pilot apply --submit` is also required
+  portal_daily_limit: 15     # per portal (Naukri, Instahyre); log in once with `pilot login`

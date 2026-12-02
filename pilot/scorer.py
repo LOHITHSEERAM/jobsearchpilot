@@ -229,10 +229,25 @@ def feedback_block(examples):
     return FEEDBACK_HEADER + "\n".join(lines) + "\n"
 
 
+def current_profile():
+    """The candidate profile, projected from the master resume.
+
+    Falls back to the static PROFILE below only if the resume cannot be read, so
+    a missing PILOT_RESUME degrades to stale-but-working rather than crashing a
+    scoring run. The fallback is known to be out of date - see pilot/profile.py.
+    """
+    try:
+        from . import profile
+
+        return profile.load()
+    except Exception:
+        return PROFILE
+
+
 def system_blocks(examples=()):
     return [{
         "type": "text",
-        "text": PROFILE + RUBRIC + EXAMPLES + feedback_block(examples),
+        "text": current_profile() + RUBRIC + EXAMPLES + feedback_block(examples),
         "cache_control": {"type": "ephemeral"},
     }]
 
@@ -255,7 +270,7 @@ def build_client():
     if provider == "anthropic":
         from anthropic import Anthropic
 
-        return Anthropic(), os.getenv("PILOT_MODEL", "claude-opus-5")
+        return Anthropic(), os.getenv("PILOT_MODEL", "claude-sonnet-5-5")
 
     from anthropic import AnthropicFoundry
 
@@ -284,10 +299,44 @@ def parse_response(text):
     }
 
 
+# Sonnet 5.5's safety classifiers can decline a request (HTTP 200,
+# stop_reason "refusal", no text block). Without a fallback that surfaced as a
+# bare StopIteration from `next(...)`. On the direct API, "default" re-runs a
+# declined request on a fallback model chosen by refusal category, inside the
+# same call. Foundry has no server-side fallbacks, so it keeps the plain call.
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+class Refused(RuntimeError):
+    pass
+
+
+def create_message(client, **kwargs):
+    if os.getenv("PILOT_PROVIDER", "azure").lower() == "anthropic":
+        response = client.beta.messages.create(
+            betas=[FALLBACK_BETA], fallbacks="default", **kwargs)
+    else:
+        response = client.messages.create(**kwargs)
+    if response.stop_reason == "refusal":
+        details = getattr(response, "stop_details", None)
+        raise Refused(f"model declined (category: "
+                      f"{getattr(details, 'category', None)})")
+    return response
+
+
+def response_text(response):
+    for block in response.content:
+        if block.type == "text":
+            return block.text
+    raise ValueError(f"no text in response (stop_reason={response.stop_reason})")
+
+
 def score_one(client, model, jd_text, examples=()):
     kwargs = request_kwargs(model, jd_text, examples)
     try:
-        response = client.messages.create(**kwargs)
+        response = create_message(client, **kwargs)
+    except Refused:
+        raise
     except Exception as error:
         if "output_config" not in str(error) and "format" not in str(error):
             raise
@@ -295,9 +344,8 @@ def score_one(client, model, jd_text, examples=()):
         kwargs["messages"][0]["content"] += (
             "\n\nRespond with only a JSON object matching the required fields."
         )
-        response = client.messages.create(**kwargs)
-    text = next(b.text for b in response.content if b.type == "text")
-    return parse_response(text)
+        response = create_message(client, **kwargs)
+    return parse_response(response_text(response))
 
 
 def score_all(conn, rows, log=print):

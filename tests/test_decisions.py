@@ -183,3 +183,52 @@ def test_decision_survives_a_jd_change_and_rescore(conn):
 
     assert db.unscored_jobs(conn)
     assert decisions.status_of(conn, job_id) == "applied"
+
+
+def test_applied_date_and_nudge_are_measured_from_the_same_day(conn):
+    row = decisions.set_status(conn, make(conn), "applied")
+    applied = date.fromisoformat(row["applied_at"][:10])
+    nudge = date.fromisoformat(row["next_action_at"])
+    assert (nudge - applied).days == decisions.NUDGE_DAYS
+
+
+def test_reset_all_clears_every_status_and_reports_what_went(conn):
+    # Distinct source_ids: make() upserts on (source, source_id), so reusing the
+    # default would return one job three times.
+    a = make(conn, source_id="a")
+    b = make(conn, source_id="b")
+    c = make(conn, source_id="c")
+    decisions.set_status(conn, a, "approved")
+    decisions.set_status(conn, b, "applied")
+    decisions.set_status(conn, c, "skipped")
+    cleared = decisions.reset_all(conn)
+    assert cleared == {"approved": 1, "applied": 1, "skipped": 1}
+    assert conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0] == 0
+
+
+def test_reset_all_on_a_clean_slate_is_not_an_error(conn):
+    assert decisions.reset_all(conn) == {}
+
+
+def test_reset_keeps_the_scores(conn):
+    """Resetting your decisions must not throw away work that cost model calls."""
+    job_id = make(conn)
+    scored(conn, job_id, 80)
+    decisions.set_status(conn, job_id, "approved")
+    decisions.reset_all(conn)
+    assert conn.execute("SELECT COUNT(*) FROM scores").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 1
+
+
+def test_review_queue_is_newest_first_by_default(conn, monkeypatch):
+    monkeypatch.delenv("PILOT_SORT", raising=False)
+    assert decisions.queue_order() == decisions.ORDER_BY_DATE
+    # Undated postings must sink, not float: SQLite sorts NULLs first otherwise.
+    assert decisions.queue_order().startswith("j.posted_at IS NULL")
+
+
+def test_review_queue_order_is_switchable(conn, monkeypatch):
+    monkeypatch.setenv("PILOT_SORT", "score")
+    assert decisions.queue_order() == decisions.ORDER_BY_SCORE
+    monkeypatch.setenv("PILOT_SORT", "date")
+    assert decisions.queue_order() == decisions.ORDER_BY_DATE

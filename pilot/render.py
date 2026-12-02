@@ -1,8 +1,8 @@
 import os
-from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
+from . import db
 from .decisions import STATUSES
 
 STYLE = """
@@ -22,6 +22,8 @@ h1 { font-size:1.5rem; margin:0 0 .25rem; }
 .nav a:hover { color:var(--accent); }
 .nav a.nav-on { color:var(--accent); font-weight:600; }
 .hint { color:var(--muted); font-size:.8rem; margin-bottom:2rem; }
+.answers { display:grid; grid-template-columns:max-content 1fr; gap:.2rem 1rem; font-size:.85rem; margin:-1.4rem 0 1.5rem; }
+.answers dt { color:var(--muted); } .answers dd { margin:0; }
 kbd { font:inherit; font-size:.78rem; border:1px solid var(--line); border-radius:4px;
       padding:0 .3rem; background:var(--card); }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
@@ -105,8 +107,12 @@ async function decide(card, status, extra) {
     state.textContent = status;
     return;
   }
+  // Remember where this card sat so the next one takes its place; without
+  // this a mouse click left `at` at -1 and select() jumped to the first card.
+  collect();
+  const index = cards.indexOf(card);
   card.classList.add('leaving');
-  setTimeout(() => { card.remove(); select(at); }, 150);
+  setTimeout(() => { card.remove(); select(index); }, 150);
 }
 
 async function toggleJd(card) {
@@ -198,7 +204,7 @@ def nav(view, counts, interactive=True):
 
 
 def today():
-    return datetime.now(timezone.utc).date().isoformat()
+    return db.today().isoformat()
 
 
 def _chips(row, stamp):
@@ -267,6 +273,18 @@ def _section(name, heading, rows, stamp, interactive, empty):
     return f'{heading}<section id="{name}">{body}</section>'
 
 
+def _linkedin_section(rows, answers, stamp, interactive):
+    """Strong matches on sites the pilot never applies on: LinkedIn, Workday and
+    the company career sites (Amazon, Microsoft, SmartRecruiters, Atlassian)."""
+    facts = "".join(f"<dt>{escape(label)}</dt><dd>{escape(str(value))}</dd>"
+                    for label, value in answers)
+    note = ('<p class="hint">These pass every rule, but they are on sites the pilot does not '
+            'apply on (LinkedIn, Workday, company career sites). The forms usually ask for these:</p>'
+            f'<dl class="answers">{facts}</dl>' if facts else "")
+    return _section("linkedin", f"<h2>Apply yourself ({len(rows)})</h2>{note}",
+                    rows, stamp, interactive, "")
+
+
 def page(sections, counts, min_score, interactive=False, view="all"):
     stamp = today()
     if view not in VIEWS:
@@ -274,6 +292,7 @@ def page(sections, counts, min_score, interactive=False, view="all"):
     review = sections.get("review") or []
     live = sections.get("pipeline") or []
     below = sections.get("below") or []
+    linkedin = sections.get("linkedin") or []
 
     title, statuses = VIEWS[view]
     body = ""
@@ -290,6 +309,9 @@ def page(sections, counts, min_score, interactive=False, view="all"):
     else:
         body = _section("pipeline", f"<h2>Pipeline ({len(live)})</h2>", live, stamp,
                         interactive, "No live applications yet.")
+        if linkedin:
+            body += _linkedin_section(linkedin, sections.get("linkedin_answers") or [], stamp,
+                                      interactive)
         body += _section("review", f"<h2>Review ({len(review)})</h2>", review, stamp,
                          interactive, "Nothing new to review. Run <code>pilot run</code>.")
         if below:

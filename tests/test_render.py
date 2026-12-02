@@ -190,3 +190,21 @@ def test_write_is_atomic(tmp_path):
     render.write(target, "<p>hello</p>")
     assert target.read_text() == "<p>hello</p>"
     assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_linkedin_jobs_get_their_own_section_with_ready_answers():
+    from pilot import render as r
+    row = {"id": 7, "title": "Staff Software Engineer", "company": "Rippling", "url": "https://x",
+           "score": 84, "verdict": "", "matches": [], "gaps": [], "status": "new",
+           "source": "linkedin", "location": "Bengaluru", "posted_at": "2026-11-20"}
+    html = r.page({"review": [], "pipeline": [], "below": [], "linkedin": [row],
+                   "linkedin_answers": [("Notice period", "30 days")]}, COUNTS, 65)
+    assert "Apply yourself (1)" in html
+    assert "<dt>Notice period</dt><dd>30 days</dd>" in html
+    assert html.index("Apply yourself") < html.index("<h2>Review")
+
+
+def test_no_linkedin_section_when_there_is_nothing_to_apply_to():
+    from pilot import render as r
+    html = r.page({"review": [], "pipeline": [], "below": [], "linkedin": []}, COUNTS, 65)
+    assert "Apply yourself" not in html

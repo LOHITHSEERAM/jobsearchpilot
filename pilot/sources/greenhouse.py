@@ -6,6 +6,7 @@ import httpx
 from ..models import Job
 
 BOARD_URL = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
+JOB_URL = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs/{job_id}?questions=true"
 BREAK_RE = re.compile(r"<br\s*/?>", re.I)
 BLOCK_END_RE = re.compile(r"</(p|div|li|h[1-6]|tr)>", re.I)
 TAG_RE = re.compile(r"<[^>]+>")
@@ -47,3 +48,22 @@ def fetch(token, company):
                          follow_redirects=True)
     response.raise_for_status()
     return parse(response.json(), company)
+
+
+def fetch_questions(token, job_id):
+    """Return the posting's application form, or [] if it cannot be read.
+
+    Greenhouse is the only one of the three boards that exposes the real form.
+    This matters because the knockout question is the only documented automatic
+    rejection in the stack, and 88.1% of posting TEXT is silent about the
+    sponsorship requirement that the form makes mandatory.
+
+    Returns a list of {"label", "required", "fields": [{"type"}]}.
+    """
+    try:
+        response = httpx.get(JOB_URL.format(token=token, job_id=job_id),
+                             timeout=20.0, follow_redirects=True)
+        response.raise_for_status()
+    except httpx.HTTPError:
+        return []
+    return response.json().get("questions") or []

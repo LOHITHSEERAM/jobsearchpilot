@@ -233,13 +233,247 @@ def test_sanitize_reverts_a_bad_summary_rather_than_shipping_it(doc):
     assert report["summary"].startswith("reverted")
 
 
-def test_apply_plan_reorders_projects_and_bullets(doc):
+def test_apply_plan_reorders_projects_and_keeps_each_lead_first(doc):
+    """A project's first bullet carries its name in the sent resume, so a model
+    ranking a sibling above it reorders nothing: a sibling printed first would
+    sit under no name."""
     plan = {"project_order": [2, 1], "bullet_order": [2, 1], "drop": [],
             "rephrase": [], "summary": None, "skills_order": []}
     out = resume.apply_plan(doc, plan)
     zeta = out["jobs"][0]
     assert zeta["projects"][0]["name"].startswith("FlowSense")
-    assert zeta["projects"][1]["bullets"][0]["id"] == 2
+    assert [b["id"] for b in zeta["projects"][1]["bullets"]] == [1, 2]
+
+
+LONG = '''#let kind(..k) = none
+#section("Professional Summary")
+Engineer with *7 years* of experience.
+
+#section("Technical Skills")
+*Languages:* Java, Python
+
+#section("Work Experience")
+
+#job("Zeta", "Senior Software Engineer", "Aug 2024 - Aug 2026", "Hyderabad")
+
+- Mentored engineers through design reviews
+#note("Zeta: context", "Card processing (PCI) is why \\"zones\\" exist.",
+  "A second item, with (parentheses) inside the string",
+)
+
+#project("NEO", "internal AI agent orchestration platform")
+- Architected the agent orchestration engine across *45+* tools #kind("ai", "platform")
+- Cut inference cost *35%* with a complexity classifier #kind("ai")
+- Built an agent evaluation harness replaying historical incidents #kind("AI")
+#note("NEO: deep dive", "Interview-only text that must never ship")
+
+#project("Health Aggregation", "multi-region SLI pipeline")
+- Cut peak memory *80%* with streaming per-tenant aggregation #kind("backend", "platform")
+
+#section("Education")
+B.E.
+'''
+
+
+@pytest.fixture
+def long_doc():
+    return resume.parse(LONG)
+
+
+def test_kind_tags_are_read_and_cut_from_the_bullet_text(long_doc):
+    neo = long_doc["jobs"][0]["projects"][0]
+    assert [b["kinds"] for b in neo["bullets"]] == [("ai", "platform"), ("ai",), ("ai",)]
+    assert all("#kind" not in b["text"] for b in resume.bullets(long_doc))
+    assert neo["bullets"][0]["text"].endswith("across *45+* tools")
+    assert long_doc["jobs"][0]["bullets"][0]["kinds"] == ()
+
+
+def test_notes_never_reach_the_parsed_resume_or_the_corpus(long_doc):
+    """Notes hold interview prep: a 'what you would say' answer that reached
+    the corpus would let the tailor pass a claim the candidate never made."""
+    assert [b["text"] for b in long_doc["jobs"][0]["bullets"]] == [
+        "Mentored engineers through design reviews"]
+    everything = tailor.corpus_of(long_doc) + resume.render(long_doc)
+    assert "Interview-only" not in everything and "#note" not in everything
+    assert "zones" not in everything and "parentheses" not in everything
+
+
+def test_job_bullets_come_before_projects_and_render_after_them(long_doc):
+    zeta = long_doc["jobs"][0]
+    assert [p["name"] for p in zeta["projects"]] == ["NEO", "Health Aggregation"]
+    out = resume.render(long_doc)
+    assert out.index("Architected the agent") < out.index("Mentored engineers")
+
+
+def test_render_puts_project_names_inline_and_never_writes_project_lines(long_doc):
+    out = resume.render(long_doc)
+    assert "#project(" not in out.split('#section("Professional Summary")')[1]
+    assert ("- *NEO* (internal AI agent orchestration platform): Architected the agent"
+            in out)
+    assert "- Cut inference cost *35%*" in out
+
+
+def test_apply_plan_keeps_the_lead_whenever_a_sibling_survives(long_doc):
+    out = resume.apply_plan(long_doc, {"drop": [2], "bullet_order": [4, 3, 2]})
+    neo = out["jobs"][0]["projects"][0]
+    assert [b["id"] for b in neo["bullets"]] == [2, 4, 3]
+    assert neo["bullets"][1]["kinds"] == ("ai",)
+
+
+def test_keep_whole_glues_capitals_and_boxes_hyphens_and_slashes():
+    text = "Architected a Java/Spring Boot service across *10+ regions*; per-region retries"
+    out = resume.keep_whole(text)
+    assert "#box[a Java/Spring Boot]" in out
+    assert "#box[per-region]" in out
+    assert "*10+ regions*;" in out and "#box[*10+" not in out
+
+
+def test_keep_whole_changes_where_lines_break_and_nothing_else():
+    """Unboxed, the output is the input; and no box ever splits an emphasis
+    span, which would leave unbalanced markup."""
+    import re
+    for text in ["Cut deep-page p99 from about *2.1s* to *90ms* on (created_at, id)",
+                 "*NEO* (internal AI agent platform): Architected the engine",
+                 "Kept model output off the write path: the LLM can only select",
+                 "streaming over WebSocket at *sub-100ms* first-token latency"]:
+        out = resume.keep_whole(text)
+        boxes = re.findall(r"#box\[([^\]]*)\]", out)
+        assert boxes, text
+        assert re.sub(r"#box\[([^\]]*)\]", r"\1", out) == text
+        assert all(box.count("*") % 2 == 0 for box in boxes), boxes
+
+
+def test_keep_whole_leaves_unusual_markup_alone():
+    for text in ['See #link("https://x.dev")[x.dev] for more', "an * unpaired star"]:
+        assert resume.keep_whole(text) == text
+
+
+def test_summary_must_stay_short_enough_to_read_in_seconds(doc):
+    long_one = "Engineer building agent orchestration with RAG and MCP. " * 12
+    assert tailor.check_summary(doc, long_one).startswith("too long (96 words")
+
+
+def test_the_model_is_told_which_jobs_are_capped_and_the_bullet_budget(doc):
+    from datetime import date
+    from pilot import fit
+    month = date.today().strftime("%b %Y")             # a job started this month
+    fresh = resume.parse(SOURCE.replace("Aug 2024 - Present", f"{month} - Present"))
+    text = tailor.system_blocks(fresh)[0]["text"]
+    assert "JOB Zeta (held 0 months: only its 3 best-ranked bullets print)" in text
+    assert f"Only about {fit.MAX_BULLETS} bullets print" in text
+    assert "{max_bullets}" not in text
+    assert "best-ranked bullets print)" not in tailor.system_blocks(doc)[0]["text"]
+
+
+def test_summary_may_not_claim_usage_no_bullet_states(doc):
+    reason = tailor.check_summary(doc, "Built NEO with *45+ tools* that teams use daily.")
+    assert reason == "unsupported claim daily"
+
+
+def test_summary_may_not_borrow_a_capability_from_the_jd(doc):
+    jd = "Build self-service tooling and multi-tenant platforms."
+    summary = "Senior engineer building self-service tooling for agent orchestration."
+    assert tailor.check_summary(doc, summary, jd=jd) == \
+        "borrowed from the job description: self-service"
+    assert tailor.check_summary(doc, summary) is None        # no JD, nothing to compare
+
+
+GRADED = SOURCE.replace('"Senior Software Engineer", "Hyderabad, India"',
+                        '"Senior Software Engineer (AVP grade)", "Hyderabad, India"')
+
+
+def test_summary_may_not_retitle_him():
+    """Sarvam tailoring, 2026-12-01: "Senior backend engineer (AVP grade) at
+    Kotak Mahindra Bank". Background checks compare titles."""
+    graded = resume.parse(GRADED)
+    assert tailor.check_summary(graded, "Senior backend engineer (AVP grade) at Zeta, "
+                                        "building agent orchestration.") == \
+        "retitled: Senior backend engineer (AVP grade)"
+    assert tailor.check_summary(graded, "Senior Software Engineer (AVP grade) at Zeta, "
+                                        "building agent orchestration.") is None
+    reason = tailor.check_summary(graded, "Worked as a staff engineer at Zeta.")
+    assert reason.startswith("retitled:") and reason.endswith("staff engineer at Zeta")
+    assert tailor.check_summary(graded, "Backend Engineer at Tata Consultancy Services "
+                                        "(TCS), building microservices.") is None
+
+
+def _fake_client(*replies):
+    import types
+
+    class Messages:
+        calls = []
+
+        def create(self, **kwargs):
+            self.calls.append(kwargs)
+            return types.SimpleNamespace(stop_reason="end_turn", content=[
+                types.SimpleNamespace(type="text", text=replies[len(self.calls) - 1])])
+
+    return types.SimpleNamespace(messages=Messages())
+
+
+def _plan(summary):
+    import json
+    return json.dumps({"summary": summary, "skills_order": [], "project_order": [],
+                       "bullet_order": [], "drop": [], "rephrase": []})
+
+
+def test_a_rejected_summary_is_retried_once_with_the_reason(doc, monkeypatch):
+    monkeypatch.setenv("PILOT_PROVIDER", "azure")
+    client = _fake_client(_plan("Engineer whose agents teams use daily."),
+                          '{"summary": "Engineer building agent orchestration with RAG."}')
+    plan, report = tailor.plan_for(client, "m", doc, {"title": "AI Engineer", "company": "X",
+                                                     "jd_text": "agents"}, role="ai")
+    assert plan["summary"] == "Engineer building agent orchestration with RAG."
+    assert report["summary"] == "tailored on retry (first draft: unsupported claim daily)"
+    retry = client.messages.calls[1]
+    assert "rejected (unsupported claim daily)" in retry["messages"][0]["content"]
+    assert retry["system"] == client.messages.calls[0]["system"]      # cached prompt reused
+
+
+def test_a_summary_that_fails_twice_falls_back_to_the_master_cut_short(doc, monkeypatch):
+    monkeypatch.setenv("PILOT_PROVIDER", "azure")
+    client = _fake_client(_plan("Engineer with *20 years*."), '{"summary": "Used daily."}')
+    plan, report = tailor.plan_for(client, "m", doc, {"title": "t", "company": "c"})
+    assert plan["summary"] == doc["summary"]          # one short sentence already
+    assert report["summary"].startswith("reverted: invented figures")
+    assert "retry reverted: unsupported claim daily" in report["summary"]
+    assert "sent the master's own summary cut to 11 words" in report["summary"]
+
+
+def test_the_master_summary_is_cut_at_a_sentence_end():
+    text = ("Senior Software Engineer at Kotak with *7 years* of experience. "
+            "Architected multi-region services. Mentors engineers and leads reviews.")
+    assert resume.short_summary(text, 13) == \
+        "Senior Software Engineer at Kotak with *7 years* of experience. " \
+        "Architected multi-region services."
+    assert resume.short_summary(text, 3).startswith("Senior Software Engineer")
+    assert resume.short_summary(text, 100) == text
+
+
+def test_a_trailing_comma_does_not_make_a_real_figure_look_invented(doc):
+    assert tailor.numbers("cut p99, then 2,000 pages.") == ["2,000", "99"]
+
+
+def test_postgres_is_known_when_the_resume_says_postgresql():
+    graded = resume.parse(SOURCE.replace("*Languages and Frameworks:* Java,",
+                                         "*Languages and Frameworks:* PostgreSQL, Java,"))
+    assert tailor.check_summary(graded, "Builds services on Postgres and Kafka.") is None
+
+
+def test_a_good_summary_costs_no_second_call(doc, monkeypatch):
+    monkeypatch.setenv("PILOT_PROVIDER", "azure")
+    client = _fake_client(_plan("Engineer building agent orchestration."))
+    tailor.plan_for(client, "m", doc, {"title": "t", "company": "c"})
+    assert len(client.messages.calls) == 1
+
+
+def test_request_kwargs_states_the_role_focus(doc):
+    kwargs = tailor.request_kwargs("m", doc, {"title": "AI Engineer", "company": "X",
+                                              "jd_text": "agents"}, role="ai")
+    content = kwargs["messages"][0]["content"]
+    assert "ROLE FOCUS: AI and LLM engineering" in content and "55%" in content
+    assert "ROLE FOCUS" not in tailor.request_kwargs("m", doc, {
+        "title": "t", "company": "c"})["messages"][0]["content"]
 
 
 def test_apply_plan_drops_bullets_and_empty_projects(doc):

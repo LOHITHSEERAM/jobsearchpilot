@@ -63,3 +63,130 @@ def test_parse_jd_extracts_description_text():
 
 def test_parse_jd_returns_empty_when_description_is_missing():
     assert linkedin.parse_jd("<html><body></body></html>") == ""
+
+
+# --- coverage: the budget, not LinkedIn, was the constraint ----------------
+
+def test_searches_cover_the_ai_platform_titles():
+    """Those roles are titled inconsistently, so a generic backend search never
+    reaches them - and that intersection is where he is scarce."""
+    joined = " ".join(linkedin.KEYWORDS).lower()
+    assert "ai%20platform" in joined
+    assert "agent%20infrastructure" in joined
+    assert len(linkedin.KEYWORDS) >= 12
+
+
+def test_searches_stay_in_his_cities():
+    """Bengaluru only since 2026-11-28 ("India" is there for remote roles): a
+    search grid spent on Hyderabad finds jobs the apply step will refuse."""
+    joined = " ".join(linkedin.LOCATIONS).lower()
+    assert "bengaluru" in joined
+    assert "hyderabad" not in joined
+
+
+def test_budget_default_is_large_enough_for_the_search_grid():
+    """search pages = keywords x locations x pages. If the budget cannot cover
+    that plus a description each, the source silently truncates."""
+    grid = len(linkedin.KEYWORDS) * len(linkedin.LOCATIONS) * 2
+    assert linkedin._default_budget() > grid
+
+
+def test_budget_is_configurable(monkeypatch):
+    monkeypatch.setenv("PILOT_LINKEDIN_BUDGET", "77")
+    assert linkedin._default_budget() == 77
+    monkeypatch.setenv("PILOT_LINKEDIN_BUDGET", "many")
+    assert linkedin._default_budget() == 320
+
+
+def test_duplicate_cards_across_keywords_are_not_fetched_twice():
+    """The same posting comes back under several keywords, and a duplicate
+    description costs a page of budget."""
+    card = ('<li><a class="base-card__full-link" href="https://x/jobs/view/123456">a</a>'
+            '<h3 class="base-search-card__title">Senior Backend Engineer</h3>'
+            '<h4 class="base-search-card__subtitle">Acme</h4></li>')
+    jobs = linkedin.parse_cards(f"<ul>{card}{card}</ul>")
+    assert len(jobs) == 2, "parse_cards itself should not dedupe"
+    assert len({j.source_id for j in jobs}) == 1, "same posting id"
+
+
+# --- one bad request must not lose the whole harvest -----------------------
+
+# Distinct titles: apply_rules de-dupes on (company, title), so identical
+# cards collapse to one and the budget/timeout behaviour never gets exercised.
+CARD = ('<li><a class="base-card__full-link" href="https://x/jobs/view/{i}">a</a>'
+        '<h3 class="base-search-card__title">Senior Backend Engineer {i}</h3>'
+        '<h4 class="base-search-card__subtitle">Acme</h4>'
+        '<span class="job-search-card__location">Bengaluru, India</span>'
+        '<time datetime="2026-11-22"></time></li>')
+JD_PAGE = '<div class="description__text">Kafka and Kubernetes at scale.</div>'
+
+
+# Bind the real class before any test patches linkedin.httpx.Client, or the
+# helper recurses into its own replacement.
+import httpx as _httpx
+_REAL_CLIENT = _httpx.Client
+
+
+def _client(handler):
+    return _REAL_CLIENT(transport=_httpx.MockTransport(handler))
+
+
+def test_a_timed_out_description_costs_one_job_not_the_run(monkeypatch):
+    """Regression: a single httpx.ReadTimeout propagated out of fetch() and
+    discarded all 196 jobs the search phase had already found."""
+    import httpx
+    monkeypatch.setattr(linkedin, "_delay", lambda: None)
+    monkeypatch.setattr(linkedin, "KEYWORDS", ["a"])
+    monkeypatch.setattr(linkedin, "LOCATIONS", ["b"])
+    seen = {"n": 0}
+
+    def handler(request):
+        if "seeMoreJobPostings" in str(request.url):
+            return httpx.Response(200, text="<ul>" + "".join(
+                CARD.format(i=100000 + i) for i in range(3)) + "</ul>")
+        seen["n"] += 1
+        if seen["n"] == 1:
+            raise httpx.ReadTimeout("boom")
+        return httpx.Response(200, text=JD_PAGE)
+
+    monkeypatch.setattr(linkedin.httpx, "Client",
+                        lambda **kw: _client(handler))
+    jobs = linkedin.fetch(max_pages=1)
+    assert len(jobs) == 2, "a timeout should drop one job, not all of them"
+
+
+def test_a_failing_search_page_does_not_end_the_run(monkeypatch):
+    import httpx
+    monkeypatch.setattr(linkedin, "_delay", lambda: None)
+    monkeypatch.setattr(linkedin, "KEYWORDS", ["a", "b"])
+    monkeypatch.setattr(linkedin, "LOCATIONS", ["c"])
+    calls = {"n": 0}
+
+    def handler(request):
+        if "seeMoreJobPostings" in str(request.url):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise httpx.ConnectError("boom")
+            return httpx.Response(200, text="<ul>" + CARD.format(i=200001) + "</ul>")
+        return httpx.Response(200, text=JD_PAGE)
+
+    monkeypatch.setattr(linkedin.httpx, "Client", lambda **kw: _client(handler))
+    assert len(linkedin.fetch(max_pages=1)) == 1
+
+
+def test_budget_truncation_is_reported_not_silent(monkeypatch):
+    import httpx
+    monkeypatch.setattr(linkedin, "_delay", lambda: None)
+    monkeypatch.setattr(linkedin, "KEYWORDS", ["a"])
+    monkeypatch.setattr(linkedin, "LOCATIONS", ["b"])
+
+    def handler(request):
+        if "seeMoreJobPostings" in str(request.url):
+            return httpx.Response(200, text="<ul>" + "".join(
+                CARD.format(i=300000 + i) for i in range(5)) + "</ul>")
+        return httpx.Response(200, text=JD_PAGE)
+
+    monkeypatch.setattr(linkedin.httpx, "Client", lambda **kw: _client(handler))
+    lines = []
+    linkedin.fetch(max_pages=1, budget_limit=3, log=lines.append)
+    assert any("NOT fetched" in l for l in lines), lines

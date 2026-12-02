@@ -1,0 +1,436 @@
+{
+  "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8924868002",
+  "data_compliance": [
+    {
+      "type": "gdpr",
+      "requires_consent": false,
+      "requires_processing_consent": false,
+      "requires_retention_consent": false,
+      "retention_period": null,
+      "demographic_data_consent_applies": false
+    }
+  ],
+  "education": "education_required",
+  "internal_job_id": 6576319002,
+  "location": {
+    "name": "Bengaluru, India"
+  },
+  "metadata": [
+    {
+      "id": 9740521002,
+      "name": "Company Assignment",
+      "value": "Databricks, Inc.",
+      "value_type": "single_select"
+    },
+    {
+      "id": 24059030002,
+      "name": "Career Page Posting Category",
+      "value": [
+        "Engineering"
+      ],
+      "value_type": "multi_select"
+    }
+  ],
+  "id": 8924868002,
+  "updated_at": "2026-11-19T16:47:39-05:00",
+  "requisition_id": "1432",
+  "title": "Sr. Software Engineer- Databricks AI",
+  "company_name": "Databricks",
+  "first_published": "2026-11-02T00:01:00-05:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;p&gt;At Databricks, we are passionate about helping enterprises that build ML models and AI agents deliver high-quality AI to production fast. Founded by engineers, and customer obsessed, we leap at every opportunity to tackle technical challenges, from designing great developer experiences to building reliable systems at global scale. And we&#39;re only getting started.&lt;/p&gt;\n&lt;p&gt;Our team builds the MLOps and LLMOps platform that millions of AI developers and ML practitioners use to track model training experiments, manage model registry, observe and evaluate AI agents. We&#39;re the team behind &lt;a href=&quot;https://mlflow.org/&quot;&gt;MLflow&lt;/a&gt;, the most widely adopted open-source AI engineering platform with more than 30 million package downloads per month, and its managed service used by thousands of organizations globally. We&#39;re now expanding to Bengaluru, India, and building our first AI engineering team there from scratch to work on this platform.&lt;/p&gt;\n&lt;p&gt;As a &lt;strong&gt;Senior Software Engineer&lt;/strong&gt; and a founding member of the Bengaluru team, you&#39;ll design and build the backend systems behind these products and take them from design through production. This is an excellent opportunity for a hands-on engineer who thrives in a fast-paced environment.&lt;/p&gt;\n&lt;p&gt;Check out our recent blog post: &lt;a href=&quot;https://www.databricks.com/blog/costar-how-we-ship-ai-agents-databricks-fast-without-breaking-things&quot;&gt;coSTAR: How we ship AI agents at Databricks fast, without breaking things&lt;/a&gt;&lt;/p&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;The impact you will have:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Design and implement core services and APIs for the platform, ensuring scalability, reliability, and operational excellence.&lt;/li&gt;\n&lt;li&gt;Build systems that ingest, store, and query traces, metrics, and artifacts from training runs and production agents.&lt;/li&gt;\n&lt;li&gt;Develop evaluation and monitoring capabilities, such as LLM judges and quality metrics, that catch regressions before they reach production.&lt;/li&gt;\n&lt;li&gt;Optimize the scalability and cost of the platform as usage grows across customers and cloud regions.&lt;/li&gt;\n&lt;li&gt;Work with product, research, and customers on what we build next.&lt;/li&gt;\n&lt;li&gt;Establish best practices for code quality, testing, and operational readiness, and mentor other engineers.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;What we look for:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;BS (or higher) in Computer Science, or a related field.&lt;/li&gt;\n&lt;li&gt;5+ years of experience developing large-scale distributed systems, scaling infrastructure, or building platforms and developer tools for other teams.&lt;/li&gt;\n&lt;li&gt;Strong foundation in algorithms, data structures, and system design.&lt;/li&gt;\n&lt;li&gt;Strong experience with backend technical stacks such as Scala or Java.&lt;/li&gt;\n&lt;li&gt;Experience with cloud technologies, e.g. AWS, Azure, GCP, Docker, Kubernetes.&lt;/li&gt;\n&lt;li&gt;Engineering maturity in security, correctness, and operational excellence.&lt;/li&gt;\n&lt;li&gt;Strong communication skills and ability to collaborate across teams.&lt;/li&gt;\n&lt;li&gt;Experience with ML or LLM systems is a plus.&lt;/li&gt;\n&lt;/ul&gt;&lt;div class=&quot;content-conclusion&quot;&gt;&lt;p&gt;&lt;strong&gt;About Databricks&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-family: arial, sans-serif;&quot;&gt;Databricks is the Data and AI company. More than 20,000 organizations worldwide — including adidas, AT&amp;amp;T, Bayer, Block, Mastercard, Rivian, Unilever, and 70% of the Fortune 500 — rely on the Databricks Data + AI Platform to build and scale data and AI apps, analytics and agents. Headquartered in San Francisco with 30+ offices around the globe, Databricks offers a unified platform that includes Genie, Lakebase, Agent Bricks, Lakeflow, Lakehouse, and Unity Catalog. To learn more, follow Databricks on &lt;a href=&quot;https://www.linkedin.com/company/databricks&quot;&gt;LinkedIn&lt;/a&gt;, &lt;a href=&quot;https://x.com/databricks&quot;&gt;X&lt;/a&gt;, &lt;a href=&quot;https://www.youtube.com/@Databricks&quot;&gt;YouTube&lt;/a&gt;, and &lt;a href=&quot;https://www.instagram.com/databricksinc/?hl=en&quot;&gt;Instagram&lt;/a&gt;.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Benefits&lt;br&gt;&lt;br&gt;&lt;/strong&gt;&lt;/span&gt;At Databricks, we strive to provide comprehensive benefits and perks that meet the needs of all of our employees. For specific details on the benefits offered in your region click &lt;a href=&quot;https://docs.google.com/document/d/154un3e8Xav4BceOSlcYFZRGEuQI54xMxVydRwQn54eQ/edit?usp=sharing&quot;&gt;here&lt;/a&gt;.&lt;br&gt;&lt;br&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Our Commitment to Diversity and Inclusion&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;At Databricks, we are committed to fostering a diverse and inclusive culture where everyone can excel. We take great care to ensure that our hiring practices are inclusive and meet equal employment opportunity standards. Individuals looking for employment at Databricks are considered without regard to age, color, disability, ethnicity, family or marital status, gender identity or expression, language, national origin, physical and mental ability, political affiliation, race, religion, sexual orientation, socio-economic status, veteran status, and other protected characteristics.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Compliance&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;&lt;span style=&quot;font-weight: 400;&quot;&gt;If access to export-controlled technology or source code is required for performance of job duties, it is within Employer&#39;s discretion whether to apply for a U.S. government license for such positions, and Employer may decline to proceed with an applicant on this basis alone.&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;&lt;/div&gt;",
+  "departments": [
+    {
+      "id": 4115423002,
+      "name": "Engineering - Pipeline",
+      "child_ids": [],
+      "parent_id": null
+    }
+  ],
+  "offices": [
+    {
+      "id": 4056352002,
+      "name": "USCA",
+      "location": "USCA",
+      "child_ids": [
+        4013301002,
+        4002841002,
+        4056357002,
+        4056356002,
+        4056355002,
+        4056358002,
+        4056360002,
+        4056359002,
+        4056353002,
+        4141227002,
+        4012088002,
+        4029646002,
+        4045925002,
+        4033854002,
+        4056354002,
+        4056361002,
+        4039466002,
+        4045943002,
+        4033536002,
+        4045939002,
+        4045935002,
+        4006260002,
+        4033542002,
+        4033549002,
+        4033533002,
+        4033545002,
+        4033546002,
+        4033876002,
+        4056365002,
+        4033534002,
+        4045934002,
+        4045933002,
+        4033541002,
+        4045936002,
+        4036092002,
+        4029649002,
+        4045941002,
+        4041573002,
+        4038493002,
+        4033550002,
+        4056381002,
+        4056372002,
+        4046006002,
+        4033537002,
+        4045938002,
+        4045940002,
+        4015609002,
+        4041108002,
+        4033538002,
+        4007935002,
+        4045937002,
+        4041109002,
+        4033548002,
+        4056368002,
+        4056370002,
+        4033551002,
+        4033535002,
+        4033544002,
+        4021415002,
+        4043885002,
+        4033540002,
+        4033543002,
+        4045942002,
+        4033875002,
+        4033547002,
+        4033539002,
+        4039497002,
+        4011975002,
+        4056724002,
+        4013297002,
+        4029647002,
+        4032564002,
+        4036963002,
+        4056379002,
+        4000554002,
+        4056375002,
+        4058274002,
+        4000558002,
+        4006261002,
+        4029648002,
+        4056380002,
+        4014571002,
+        4013302002,
+        4000648002,
+        4056386002,
+        4049331002,
+        4000547002,
+        4056367002,
+        4029680002,
+        4056366002,
+        4007932002,
+        4011999002,
+        4000514002,
+        4007931002,
+        4012089002,
+        4024127002,
+        4056364002,
+        4056362002,
+        4056363002,
+        4026856002,
+        4026857002,
+        4056383002,
+        4056385002,
+        4000645002,
+        4000646002,
+        4000647002,
+        4056384002,
+        4000557002,
+        4056382002,
+        4007364002,
+        4056373002,
+        4056374002,
+        4007934002,
+        4007936002,
+        4002845002,
+        4056369002,
+        4011925002,
+        4056371002,
+        4000551002,
+        4056376002,
+        4000553002,
+        4056377002,
+        4000552002,
+        4039498002,
+        4056378002
+      ],
+      "parent_id": null
+    }
+  ],
+  "ai_disclaimer": null,
+  "include_ai_disclaimer": null,
+  "ai_opt_out_request_url": null,
+  "compliance": null,
+  "demographic_questions": null,
+  "questions": [
+    {
+      "description": null,
+      "label": "First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "first_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Last Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "last_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Preferred First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "preferred_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Email",
+      "required": true,
+      "fields": [
+        {
+          "name": "email",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Phone",
+      "required": true,
+      "fields": [
+        {
+          "name": "phone",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Resume/CV",
+      "required": true,
+      "fields": [
+        {
+          "name": "resume",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "resume_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Cover Letter",
+      "required": false,
+      "fields": [
+        {
+          "name": "cover_letter",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "cover_letter_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "LinkedIn Profile",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_39083313002",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Website",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_39083314002",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "How did you hear about this job?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_39083315002",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Are you legally authorized to work in the country in which you are applying?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_39083316002",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Do you now or will you in the future need sponsorship for employment visa status in the country in which you are applying?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_39083317002",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Do you currently or have you previously worked for Databricks in the past?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_39083318002",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "No",
+              "value": 257346782002
+            },
+            {
+              "label": "Yes - I currently work at Databricks",
+              "value": 257346783002
+            },
+            {
+              "label": "Yes - Previous Full-Time Employee",
+              "value": 257346784002
+            },
+            {
+              "label": "Yes - Previous Contractor",
+              "value": 257346785002
+            },
+            {
+              "label": "Yes - Previous Intern",
+              "value": 257346786002
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "location_questions": [
+    {
+      "description": null,
+      "label": "Longitude",
+      "required": true,
+      "fields": [
+        {
+          "name": "longitude",
+          "type": "input_hidden",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Latitude",
+      "required": true,
+      "fields": [
+        {
+          "name": "latitude",
+          "type": "input_hidden",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Location",
+      "required": true,
+      "fields": [
+        {
+          "name": "location",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    }
+  ]
+}

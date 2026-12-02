@@ -336,3 +336,17 @@ The fake page object in `test_apply.py` records `goto`, `fill`, `select_option`,
 - Tailored resume and cover letter per role, the original Phase 1 stretch goal.
 - `Fi Money` appears twice in `companies.yaml`. Harmless, deduplicated downstream, worth
   a one-line fix whenever that file is next touched.
+
+## Addendum, 2026-11-27: submission enabled
+
+At Sai's explicit request ("develop such and apply without my intervention"),
+the submit line above was reversed. The reasons it gave still hold, so they
+became guards instead of a prohibition: submission needs both
+`policy.submit: true` in applicant.yaml and `pilot apply --submit`; only a
+complete form whose every value read back exactly is submitted; the attempt is
+recorded before the click and never retried; captchas are never solved;
+compensation, consent and demographic questions are answered only from values
+Sai supplied (he supplied them on 2026-11-27). Dry runs block every non-read
+request at the network layer. `pilot/profile.py` was already taken by the
+scoring profile, so the applicant facts live in `pilot/applicant.py` /
+`applicant.yaml`. See README "Applying".

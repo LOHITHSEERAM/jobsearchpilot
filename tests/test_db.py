@@ -78,3 +78,18 @@ def test_ranked_decodes_json_lists(conn):
     row = db.ranked(conn)[0]
     assert row["matches"] == ["Java", "Kafka"]
     assert row["gaps"] == ["Go"]
+
+
+def test_timestamps_and_day_arithmetic_share_one_clock():
+    """Regression: now() returned UTC while decisions.py computed the follow-up
+    nudge and the due-today query from date.today(), which is local. In IST the
+    two disagree for the first 5.5 hours of every day, so a job marked applied
+    at 02:00 IST recorded yesterday and then got an eight-day nudge."""
+    assert db.now().startswith(db.today().isoformat())
+
+
+def test_timestamps_keep_their_offset():
+    """Local time is only unambiguous if the offset travels with it."""
+    from datetime import datetime
+    stamp = datetime.fromisoformat(db.now())
+    assert stamp.utcoffset() is not None

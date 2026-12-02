@@ -213,6 +213,39 @@ def test_serve_reports_an_unavailable_port(monkeypatch):
     def boom(*a, **k):
         raise OSError("address in use")
 
-    monkeypatch.setattr(server, "HTTPServer", boom)
+    monkeypatch.setattr(server, "ThreadingHTTPServer", boom)
     with pytest.raises(SystemExit, match="8765"):
         server.serve(None, 65, port=8765, open_browser=False)
+
+
+# --- extension API -----------------------------------------------------------
+
+def test_api_refuses_without_the_token_and_from_web_pages(monkeypatch):
+    monkeypatch.setenv("PILOT_EXTENSION_TOKEN", "secret-token")
+    assert server.api_problem({})[0] == 401
+    assert server.api_problem({"X-Pilot-Token": "wrong"})[0] == 401
+    assert server.api_problem({"X-Pilot-Token": "secret-token", "Origin": "https://evil.example"})[0] == 403
+    assert server.api_problem({"X-Pilot-Token": "secret-token", "Origin": "chrome-extension://abc"}) is None
+    assert server.api_problem({"X-Pilot-Token": "secret-token"}) is None
+
+
+def test_api_is_off_until_a_token_exists(monkeypatch):
+    monkeypatch.delenv("PILOT_EXTENSION_TOKEN", raising=False)
+    assert server.api_problem({"X-Pilot-Token": ""})[0] == 503
+
+
+def test_form_urls_map_to_stored_jobs(tmp_path):
+    from pilot import db
+    conn = db.connect(tmp_path / "t.db")
+    for source, source_id, url in [
+            ("greenhouse", "5267221007", "https://job-boards.greenhouse.io/zscaler/jobs/5267221007"),
+            ("lever", "9b8d4eaa-cd29-4aec-8dcc-a33fd78d5657", "https://jobs.lever.co/fampay/9b8d4eaa-cd29-4aec-8dcc-a33fd78d5657"),
+            ("workday", "x1", "https://target.wd5.myworkdayjobs.com/targetcareers/job/Bangalore/Lead_R1")]:
+        conn.execute("INSERT INTO jobs (source, source_id, company, title, url, content_hash, fetched_at,"
+                     " first_seen_at) VALUES (?,?,?,?,?,?,?,?)", (source, source_id, "C", "T", url, "h", "t", "t"))
+    conn.commit()
+    assert server.match_job(conn, "https://job-boards.greenhouse.io/embed/job_app?for=zscaler&token=5267221007")["source"] == "greenhouse"
+    assert server.match_job(conn, "https://databricks.com/careers?gh_jid=5267221007")["source"] == "greenhouse"
+    assert server.match_job(conn, "https://jobs.lever.co/fampay/9b8d4eaa-cd29-4aec-8dcc-a33fd78d5657/apply")["source"] == "lever"
+    assert server.match_job(conn, "https://target.wd5.myworkdayjobs.com/targetcareers/job/Bangalore/Lead_R1/apply/applyManually")["source"] == "workday"
+    assert server.match_job(conn, "https://example.com/careers") is None

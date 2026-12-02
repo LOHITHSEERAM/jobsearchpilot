@@ -9,3 +9,14 @@ pilot.log
 chrome-profiles/
 .idea/
 resumes/
+
+# recon dumps, personal applicant facts, per-application audit trail
+.recon/
+applicant.yaml
+applications/
+
+# local-only: editor agent config (holds API keys), personal resume notes, scratch db, macOS junk
+.continue/
+evidence-bank.md
+jobsearch.db
+.DS_Store

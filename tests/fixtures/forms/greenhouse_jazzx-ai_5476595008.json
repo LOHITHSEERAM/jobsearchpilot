@@ -1,0 +1,261 @@
+{
+  "absolute_url": "https://job-boards.greenhouse.io/jazzx-ai/jobs/5476595008",
+  "data_compliance": [
+    {
+      "type": "gdpr",
+      "requires_consent": false,
+      "requires_processing_consent": false,
+      "requires_retention_consent": false,
+      "retention_period": null,
+      "demographic_data_consent_applies": false
+    }
+  ],
+  "internal_job_id": 4573934008,
+  "location": {
+    "name": "Bengaluru, Karnataka"
+  },
+  "metadata": [
+    {
+      "id": 4375952008,
+      "name": "Employment Type",
+      "value": "Full-time",
+      "value_type": "single_select"
+    }
+  ],
+  "id": 5476595008,
+  "updated_at": "2026-11-16T06:27:40-05:00",
+  "requisition_id": "450",
+  "title": "Senior Software Engineer - AGI Platform",
+  "company_name": "JazzX AI",
+  "first_published": "2026-11-09T04:40:09-05:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;div class=&quot;x_elementToProof&quot;&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;strong&gt;About &lt;a href=&quot;https://jazzx.ai&quot; target=&quot;_blank&quot;&gt;JazzX AI&lt;/a&gt;: &amp;nbsp;&lt;/strong&gt;&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;strong&gt;&lt;em&gt;Vision:&lt;/em&gt;&lt;/strong&gt;&lt;em&gt;&amp;nbsp;Enterprises operating on institutional intelligence—governed, self-improving, and scalable beyond individual expertise.&lt;/em&gt;&lt;strong&gt;&lt;em&gt;&lt;br&gt;&lt;br&gt;&lt;/em&gt;&lt;/strong&gt;&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;a href=&quot;https://jazzx.ai&quot; target=&quot;_blank&quot;&gt;JazzX AI&lt;/a&gt; is defining the future of enterprise work—by building AI-native digital workers that actually get the job done.&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;We believe enterprises don&#39;t scale expertise—they lose it. Knowledge stays trapped in individuals, judgment gets applied inconsistently, and the best talent spends time on work that should run itself. We&#39;re changing that.&amp;nbsp;&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;JazzX AI transforms messy enterprise reality into institutional intelligence: governed digital workers that capture expert judgment, make every decision explainable, and continuously improve through real-world execution. The result is faster decisions, higher-quality outcomes, and reliable execution at scale—in domains where getting it wrong isn&#39;t an option.&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;We&#39;re starting with lending and due-diligence workflows—complex, regulated, high-stakes. From here, we&#39;re building the backbone for enterprise intelligence across industries.&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;This is early-stage, hard, and consequential work. If you want to be part of bringing AI systems to market that actually run in production, handle real complexity, and deliver real outcomes—not demos, not chatbots—JazzX AI is the place.&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;strong&gt;About &lt;a href=&quot;https://saigroup.ai&quot; target=&quot;_blank&quot;&gt;SAIGroup&lt;/a&gt; :&amp;nbsp;&lt;/strong&gt;&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;a href=&quot;https://saigroup.ai&quot; target=&quot;_blank&quot;&gt;SAIGroup&lt;/a&gt; a private investment firm that has committed $1B to build and scale next-generation, AI-powered enterprise software companies. SAIGroup’s portfolio serves 2,000+ global enterprise customers, generates nearly $800M in annual revenue, and employs 4,000+ people worldwide — providing JazzX AI with long-term capital, deep operating expertise, and access to real-world enterprise scale from day one.&lt;/span&gt;&lt;/div&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;&amp;nbsp;&lt;/div&gt;\n&lt;/div&gt;&lt;/div&gt;&lt;h2&gt;&lt;strong&gt;About the Role&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;We are looking for a &lt;strong&gt;Senior Software Engineer - Agentic AI Platform&lt;/strong&gt; to build the core platform powering JazzX AI’s enterprise digital workers.&lt;/p&gt;\n&lt;p&gt;You will design, build and operate the &lt;strong&gt;agent runtime, workflow orchestration and integration capabilities&lt;/strong&gt; that enable AI agents to execute reliable, secure and observable workflows across enterprise applications.&lt;/p&gt;\n&lt;p&gt;This is a hands-on role requiring strong software engineering fundamentals, distributed systems expertise and practical experience building &lt;strong&gt;agentic AI systems for production&lt;/strong&gt;.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What You’ll Do&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Design and build &lt;strong&gt;production-grade backend services and reusable platform capabilities&lt;/strong&gt; for agent runtime, orchestration, state, memory, guardrails and model access.&lt;/li&gt;\n&lt;li&gt;Develop agentic workflows using &lt;strong&gt;planning, tool use, multi-agent collaboration, parallel execution, reflection and human-in-the-loop&lt;/strong&gt;&lt;/li&gt;\n&lt;li&gt;Build &lt;strong&gt;durable, long-running workflows&lt;/strong&gt; with retries, timeouts, state management, recovery and compensation.&lt;/li&gt;\n&lt;li&gt;Design asynchronous and event-driven systems using &lt;strong&gt;queues, messaging and distributed processing&lt;/strong&gt;.&lt;/li&gt;\n&lt;li&gt;Build secure enterprise integrations, APIs and protocol-based interfaces for &lt;strong&gt;tool invocation and agent-to-agent communication&lt;/strong&gt;.&lt;/li&gt;\n&lt;li&gt;Build end-to-end &lt;strong&gt;observability, tracing and auditability&lt;/strong&gt; across agent decisions, model calls, tools and workflows.&lt;/li&gt;\n&lt;li&gt;Design for &lt;strong&gt;security, reliability, scalability and performance&lt;/strong&gt;, including identity, authorization, data protection and AI-specific risks.&lt;/li&gt;\n&lt;li&gt;Partner with product, security and engineering teams to translate complex business workflows into reliable AI solutions.&lt;/li&gt;\n&lt;li&gt;Participate in architecture and code reviews, &lt;strong&gt;mentor engineers and influence technical direction and engineering standards&lt;/strong&gt;.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;What You’ll Bring&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;7–10 years of software engineering experience building backend and distributed systems.&lt;/li&gt;\n&lt;li&gt;Strong hands-on Java and/or Python development experience building production services and APIs.&lt;/li&gt;\n&lt;li&gt;Practical experience building agentic AI applications, including LLM integration, tool/function calling and workflow orchestration.&lt;/li&gt;\n&lt;li&gt;Strong understanding of distributed systems, asynchronous processing, event-driven architectures and state management.&lt;/li&gt;\n&lt;li&gt;Experience with databases, APIs, containers, Kubernetes and cloud-native development.&lt;/li&gt;\n&lt;li&gt;Strong engineering practices across testing, CI/CD, code reviews, production troubleshooting and operational excellence.&lt;/li&gt;\n&lt;li&gt;Understanding of agent patterns including planning, memory, reflection, multi-agent workflows and human-in-the-loop.&lt;/li&gt;\n&lt;li&gt;Understanding of AI risks including prompt injection, data privacy, access control and model evaluation.&lt;/li&gt;\n&lt;li&gt;Strong ownership and problem-solving mindset, with the ability to navigate ambiguity and make pragmatic technical trade-offs.&lt;/li&gt;\n&lt;li&gt;Excellent communication and collaboration skills, with the ability to influence across engineering, product, security and architecture teams.&lt;/li&gt;\n&lt;li&gt;Demonstrated ability to mentor engineers, drive technical discussions and raise engineering standards.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;Nice to Have&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Experience with LangGraph, OpenAI SDK or similar agent frameworks/SDKs.&lt;/li&gt;\n&lt;li&gt;Familiarity with MCP, A2A, AG-UI or A2UI.&lt;/li&gt;\n&lt;li&gt;Experience with Temporal, RAG, vector databases, agent memory or enterprise knowledge systems.&lt;/li&gt;\n&lt;li&gt;Experience with model gateways, routing, guardrails, cost controls or AI evaluation.&lt;/li&gt;\n&lt;li&gt;Experience with Azure/AKS, PostgreSQL, Kafka, Redis or OpenTelemetry.&lt;/li&gt;\n&lt;li&gt;Experience building secure, multi-tenant platforms or software for regulated industries such as lending or financial services.&lt;/li&gt;\n&lt;li&gt;Experience operating AI/agentic workloads in production at scale.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;Why Join JazzX AI&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Build the Future of Enterprise AI: Work on a foundational Agentic AI platform powering real enterprise digital workers.&lt;/li&gt;\n&lt;li&gt;Solve Meaningful Problems: Build AI systems for complex, high-stakes business workflows—not demos or prototypes.&lt;/li&gt;\n&lt;li&gt;High Ownership &amp;amp; Impact: Shape the architecture, technology and engineering practices of a fast-growing AI company.&lt;/li&gt;\n&lt;li&gt;Learn &amp;amp; Innovate: Work at the intersection of AI agents, distributed systems, workflow orchestration and enterprise software.&lt;/li&gt;\n&lt;li&gt;Make a Difference: Help build trusted, secure and auditable AI systems that transform how enterprises work.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;div class=&quot;content-conclusion&quot;&gt;&lt;p&gt;&lt;strong&gt;Why Join JazzX AI:&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;What draws people to JazzX AI is the opportunity to build something truly foundational.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;We are at the beginning of a new era&lt;/strong&gt;&amp;nbsp;— one where enterprise systems will no longer be static tools, but&amp;nbsp;&lt;strong&gt;dynamic collaborators&lt;/strong&gt;&amp;nbsp;that learn, reason, and evolve alongside the people who use them. At JazzX AI, you’ll help build a platform that redefines how work happens in the&amp;nbsp;&lt;strong&gt;AGI era&lt;/strong&gt;.&lt;/p&gt;\n&lt;p&gt;JazzX AI brings together &lt;strong&gt;vision, deep technology, and purpose&lt;/strong&gt;. This is not about experimenting with AI features; it’s about turning the promise of&amp;nbsp;&lt;strong&gt;AGI&amp;nbsp;&lt;/strong&gt;into&amp;nbsp;&lt;strong&gt;practical, auditable, and human-aligned systems&lt;/strong&gt; that enterprises can trust and rely on at scale. The work here directly impacts productivity, efficiency, and decision-making in complex, real-world environments.&lt;/p&gt;\n&lt;p&gt;If you’re motivated by building systems that matter — systems that combine intelligence with responsibility — JazzX AI offers the chance to do that work at a deeper level, with real ownership and lasting impact.&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;strong&gt;Headquartered in Los Altos, CA. Backed by SAIGroup.&lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;\n&lt;div class=&quot;elementToProof&quot;&gt;\n&lt;p data-start=&quot;167&quot; data-end=&quot;281&quot;&gt;&lt;strong data-start=&quot;167&quot; data-end=&quot;197&quot;&gt;Learn more about JazzX AI:&lt;/strong&gt;&lt;br data-start=&quot;197&quot; data-end=&quot;200&quot;&gt;Website:&lt;span class=&quot;Apple-converted-space&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;a class=&quot;decorated-link&quot; href=&quot;https://jazzx.ai/?utm_source=chatgpt.com&quot; target=&quot;_new&quot; data-start=&quot;209&quot; data-end=&quot;225&quot;&gt;https://jazzx.ai&lt;/a&gt;&lt;br data-start=&quot;225&quot; data-end=&quot;228&quot;&gt;LinkedIn:&lt;span class=&quot;Apple-converted-space&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;a class=&quot;decorated-link&quot; href=&quot;https://www.linkedin.com/company/jazzx-ai?utm_source=chatgpt.com&quot; target=&quot;_new&quot; data-start=&quot;238&quot; data-end=&quot;279&quot;&gt;https://www.linkedin.com/company/jazzx-ai&lt;/a&gt;&lt;/p&gt;\n&lt;p data-start=&quot;283&quot; data-end=&quot;346&quot;&gt;&lt;strong data-start=&quot;283&quot; data-end=&quot;313&quot;&gt;Learn more about SAIGroup:&lt;/strong&gt;&lt;br data-start=&quot;313&quot; data-end=&quot;316&quot;&gt;Website:&lt;span class=&quot;Apple-converted-space&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;a class=&quot;decorated-link&quot; href=&quot;https://saigroup.ai/&quot; target=&quot;_new&quot; data-start=&quot;325&quot; data-end=&quot;344&quot;&gt;https://saigroup.ai&lt;/a&gt;&lt;span style=&quot;font-family: tahoma, arial, helvetica, sans-serif;&quot;&gt;&lt;strong&gt;&amp;nbsp;&lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;\n&lt;/div&gt;&lt;/div&gt;",
+  "departments": [
+    {
+      "id": 4014718008,
+      "name": "Engineering- JazzX",
+      "child_ids": [],
+      "parent_id": 4017141008
+    }
+  ],
+  "offices": [
+    {
+      "id": 4034495008,
+      "name": "JazzX- Bangalore",
+      "location": "Bengaluru, Karnataka, India",
+      "child_ids": [],
+      "parent_id": 4034494008
+    }
+  ],
+  "ai_disclaimer": null,
+  "include_ai_disclaimer": null,
+  "ai_opt_out_request_url": null,
+  "compliance": null,
+  "demographic_questions": null,
+  "questions": [
+    {
+      "description": null,
+      "label": "First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "first_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Last Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "last_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Preferred First Name",
+      "required": false,
+      "fields": [
+        {
+          "name": "preferred_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Email",
+      "required": true,
+      "fields": [
+        {
+          "name": "email",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Phone",
+      "required": false,
+      "fields": [
+        {
+          "name": "phone",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Resume/CV",
+      "required": false,
+      "fields": [
+        {
+          "name": "resume",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "resume_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Cover Letter",
+      "required": false,
+      "fields": [
+        {
+          "name": "cover_letter",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "cover_letter_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "LinkedIn Profile",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_19222741008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "LinkedIn Profile",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_19222742008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Website",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_19222743008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "LinkedIn Profile",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_19222744008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Website",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_19222745008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "How many years of hands-on experience do you have in Agentic AI  ",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_19222746008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "What is your current CTC?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_19222747008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "What is your expected CTC?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_19222748008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "1. What is your current notice period?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_19222749008",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    }
+  ],
+  "location_questions": []
+}

@@ -13,12 +13,57 @@ scored against my profile by Claude.
 ## Commands
 
     uv run pilot serve            # review and track at localhost:8765 — the daily driver
-    uv run pilot run              # fetch, score, render, notify — what cron calls
+    uv run pilot run              # fetch, gate, score, render, notify — what cron calls
     uv run pilot fetch            # pull from all sources into pilot.db
-    uv run pilot fetch --no-sites # ats boards only, skip linkedin/instahyre
+    uv run pilot fetch --no-sites # ats boards only, skip linkedin/instahyre/naukri
+    uv run pilot login            # log the pilot's own Chrome in to Naukri and Instahyre
     uv run pilot filter           # inspect the funnel, writes nothing
+    uv run pilot gate             # eligibility: can this application even be submitted?
     uv run pilot score            # score everything unscored that passes the filter
     uv run pilot render           # rewrite the static index.html from existing scores
+
+## Sources
+
+`companies.yaml` holds 253 job boards, each token verified against its live API.
+
+| ATS | boards | token format | notes |
+|-----|--------|--------------|-------|
+| greenhouse | 98 | `razorpaysoftwareprivatelimited` | the only board that exposes the real application form |
+| ashby | 71 | `sarvam` | |
+| workday | 48 | `nvidia.wd5/NVIDIAExternalCareerSite` | ~64.6% of Indian tech postings, across 242 tenants |
+| lever | 36 | `meesho` | |
+
+All four are public JSON APIs needing no auth, no browser and no MCP server. The
+pod number in a Workday token (`wd1`, `wd5`, `wd504`…) cannot be derived from the
+tenant — read it out of the real careers URL.
+
+A full Workday pass is slow on purpose. Workday throttles per source IP across
+**all** tenants, so `pilot` paces requests and backs off patiently on 429 rather
+than hammering. Expect a full `fetch` to take tens of minutes; it is a cron job,
+not an interactive command. Override the default search term per board with a
+`search:` key in `companies.yaml` — without one, a 2,700-posting board shows you
+its first 100 postings, which at a bank or a retailer are mostly not engineering.
+
+## The eligibility gate
+
+`pilot gate` decides whether an application can be submitted at all, **before**
+any model is called or any resume is generated.
+
+The knockout question is the only documented automatic rejection in the modern
+stack: it fires on a form answer at submission and never reads the resume.
+Meanwhile 90.7% of US engineering forms ask about sponsorship while 88.1% of the
+posting *text* says nothing about it — you cannot tell from the job description.
+
+Measured on 120 real postings: **27 were hard-no**, including every Turing and
+HackerRank US role, and Razorpay listings that quietly require a Malaysian work
+permit. Each verdict is one of:
+
+- `answerable` — the form was read and carries no wall, or the role is in India
+- `hard_no` — never scored, never tailored
+- `unknown` — Lever and Ashby expose no form, so it says so instead of guessing
+
+Cheap local rules run first, so a posting the title or location filter already
+rejected never costs an HTTP request.
 
 ## Tailored resumes
 
@@ -118,11 +163,15 @@ boundary against anything with shell access to this machine.
 |---|---|---|
 | Greenhouse, Lever, Ashby | Public JSON APIs | 29 boards from `companies.yaml`, full JD text |
 | LinkedIn | Logged-out guest endpoint over HTTP | No account attached, no browser |
-| Instahyre | Public JSON API | No login; listing summary only, no full JD |
+| Instahyre | Public JSON API | No login; full JD from the public posting API |
+| Naukri | The pilot's logged-in Chrome window | Search, recommendations, full JD; Quick-apply jobs only |
 
-Naukri is **not** a source. Its search API returns `recaptcha required`, an explicit
-technical access control. Getting past it would mean defeating a CAPTCHA rather than
-reading a public page, so it is deliberately excluded.
+Naukri's API refuses plain HTTP clients (`recaptcha required`, Akamai 403 for headless
+Chrome), so the Naukri source drives Naukri's own pages in the pilot's Chrome profile,
+logged in once with `pilot login`, and keeps the JSON those pages fetch. It never gets
+past a challenge: a captcha or "Access Denied" stops it for the run. Automating
+Naukri and Instahyre is against their terms; that risk was accepted on 2026-11-27
+for those two and **not** for LinkedIn.
 
 ## Configuration
 
@@ -134,7 +183,9 @@ reading a public page, so it is deliberately excluded.
 - `PILOT_RESUME` — path to the master `.typ`. Default `~/Sai_Lohith_Seeram_Resume.typ`.
 - `PILOT_PROVIDER` — `azure` or `anthropic`.
 - Filter rules live in `pilot/filter.py`. The service-company blocklist and the
-  location, seniority, and function regexes are all there.
+  location, seniority, and function regexes are all there. So is the pay rule: a
+  posting whose stated rupee pay tops out below `compensation.current_lpa` is
+  dropped (one that hides its pay passes).
 
 ## How ranking works
 
@@ -191,3 +242,79 @@ loudly. The server is tested by driving its handler directly.
 `pilot/sources/browser.py` and `scripts/capture.py` are a Playwright harness kept for
 capturing fixtures and for Phase 3 (auto-apply to ATS forms). No source uses a browser
 today.
+
+## Applying
+
+`pilot apply` fills real application forms on **Greenhouse, Lever and Ashby** (and
+LinkedIn listings whose employer also posts the same role on one of those boards),
+and applies on **Naukri and Instahyre** with one click on the portal's own button,
+in the pilot's logged-in Chrome (`pilot/portals.py`). Workday needs an account per
+employer and is left to the browser extension below.
+
+**LinkedIn is never automated**: it is where referrals and recruiters reach you, and
+it bans automation. Strong LinkedIn-only matches are listed on the report page
+under "Apply yourself on LinkedIn", with your usual answers ready to paste.
+
+Portal applications send the resume and profile stored on the portal. They are
+recorded before the click and never repeated; a job applied to by hand, a job
+marked "Not interested" on Instahyre, or a button that leaves for the company's site
+is recorded and skipped. A recruiter questionnaire that opens instead of a
+confirmation is parked as not sent. At most `policy.portal_daily_limit` (default 15)
+per portal per day, 20-60 seconds apart. If a portal logs the pilot out, the run
+notifies you: run `uv run pilot login`.
+
+```
+uv run pilot applicant              # check applicant.yaml (values are never printed)
+uv run pilot apply                  # DRY RUN: fill every eligible form, submit nothing
+uv run pilot apply --job 7751       # one job
+uv run pilot apply --submit         # LIVE: needs policy.submit: true in applicant.yaml too
+```
+
+- **Facts** come only from `applicant.yaml` (gitignored; template in
+  `applicant.example.yaml`). A required question with no fact behind it parks the
+  application instead of being guessed. Choice questions are only ever set to one
+  of the form's own options.
+- **Who gets an application** (`policy` in applicant.yaml): score ≥ `min_score`,
+  passes the eligibility gate and the posting filters, in an accepted city or
+  remote, still listed on the employer's board, one role per company per
+  `per_company_days`, at most `daily_cap` submissions a day.
+- **Dry runs are physically safe**: every non-read request is blocked at the
+  network layer, so nothing can be submitted or uploaded. Each run leaves the
+  exact plan and a screenshot in `applications/<job id>/` and the `applications`
+  table.
+- **Live runs** submit only a form that is complete and whose every filled value
+  read back exactly. The attempt is recorded *before* Submit is clicked and is
+  never retried, so a crash cannot produce a duplicate application. Outcomes are
+  read from the page: confirmation, Greenhouse's emailed security code, a
+  captcha (never solved, always parked) or a spam rejection.
+- **Greenhouse security codes**: Greenhouse emails an 8-character code to
+  automated submissions and holds the application until it is entered (6 of 6
+  on the first live run). The pilot reads it through Google's **Gmail MCP
+  connector** (`https://gmailmcp.googleapis.com/mcp/v1`, read-only scope, only
+  search/read tools callable) - set it up once with the steps at the top of
+  `pilot/gmail.py`, then `uv run pilot gmail`. IMAP with an app password
+  (`PILOT_IMAP_USER` / `PILOT_IMAP_PASSWORD`) also works. With no reader, an
+  unattended run fills Greenhouse forms but does not submit them, and
+  `pilot apply --submit --attended` waits for you to type the code. A held
+  application was never sent, so it is retried on the next run.
+- **Daily**: `scripts/daily.sh` (fetch, gate, score, then `apply --submit`) runs
+  at 9:00 via `~/Library/LaunchAgents/com.seeram.jobsearchpilot.plist`; output
+  in `pilot.log`. Stop it with
+  `launchctl bootout gui/$(id -u)/com.seeram.jobsearchpilot`.
+- **Written answers** ("Why do you want to join?") are written from the resume
+  by the model and must pass the tailoring anti-fabrication checks; otherwise
+  the application is parked.
+
+### Browser extension (assisted, like Simplify)
+
+`extension/` is a Chrome extension that fills the form you have open, using the
+same planner and facts, and leaves Submit to you. It works on Greenhouse
+(including forms embedded on company sites), Lever, Ashby and, best-effort,
+Workday; the toolbar button fills any other page.
+
+1. `uv run pilot extension` prints a token (stored in `.env`), then restart `pilot serve`.
+2. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → `extension/`.
+3. Paste the token in the extension's Settings. A **Fill with Pilot** button appears on application forms.
+
+The server's `/api/*` endpoints answer only requests carrying that token and
+refuse any web-page origin, so other sites cannot read your details from it.

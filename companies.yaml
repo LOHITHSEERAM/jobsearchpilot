@@ -1,29 +1,117 @@
-- {name: Razorpay, ats: greenhouse, token: razorpaysoftwareprivatelimited}
-- {name: PhonePe, ats: greenhouse, token: phonepe}
-- {name: Postman, ats: greenhouse, token: postman}
-- {name: Groww, ats: greenhouse, token: groww}
-- {name: slice, ats: greenhouse, token: slice}
-- {name: Observe.AI, ats: greenhouse, token: observeai}
-- {name: Turing, ats: greenhouse, token: turing}
-- {name: HackerRank, ats: greenhouse, token: hackerrank}
-- {name: Tekion, ats: greenhouse, token: tekion}
-- {name: InMobi, ats: greenhouse, token: inmobi}
-- {name: Glance, ats: greenhouse, token: glance}
-- {name: Verse Innovation, ats: greenhouse, token: verse}
-- {name: Nanonets, ats: greenhouse, token: nanonets}
-- {name: Meesho, ats: lever, token: meesho}
-- {name: CRED, ats: lever, token: cred}
-- {name: Mindtickle, ats: lever, token: mindtickle}
-- {name: Paytm, ats: lever, token: paytm}
-- {name: Porter, ats: lever, token: porter}
-- {name: Level AI, ats: lever, token: levelai}
-- {name: Fi Money, ats: lever, token: fi}
-- {name: Fi Money, ats: lever, token: epifi}
-- {name: FamPay, ats: lever, token: fampay}
-- {name: Docsumo, ats: lever, token: docsumo}
-- {name: Dozee, ats: lever, token: dozee}
-- {name: Navi, ats: ashby, token: navi}
-- {name: Atlan, ats: ashby, token: atlan}
-- {name: Sarvam AI, ats: ashby, token: sarvam}
-- {name: Skyflow, ats: ashby, token: skyflow}
-- {name: SpotDraft, ats: ashby, token: spotdraft}
+[{name: Amazon, ats: amazon, token: Bengaluru/software-development}, {name: AiPrise, ats: ashby, token: aiprise}, {name: Airbound, ats: ashby,
+    token: airbound}, {name: Altimate, ats: ashby, token: Altimate}, {name: Anyscale, ats: ashby, token: anyscale}, {name: APEXX Global,
+    ats: ashby, token: APEXX}, {name: Arcfront, ats: ashby, token: Arcfront}, {name: Arrive, ats: ashby, token: arrive}, {name: Articul8,
+    ats: ashby, token: articul8}, {name: Aspora, ats: ashby, token: aspora}, {name: Atlan, ats: ashby, token: atlan}, {name: Atlys,
+    ats: ashby, token: atlys}, {name: Avoca, ats: ashby, token: avoca}, {name: Bidgely, ats: ashby, token: bidgely-inc}, {name: Broccoli,
+    ats: ashby, token: broccoli}, {name: Bureau, ats: ashby, token: bureau}, {name: Cardboard, ats: ashby, token: cardboard}, {name: Cerebras
+      Systems, ats: ashby, token: cerebras}, {name: CertifyOS, ats: ashby, token: certifyos}, {name: Ciroos, ats: ashby, token: ciroos},
+  {name: ClickHouse, ats: ashby, token: clickhouse}, {name: CodeRabbit, ats: ashby, token: coderabbit}, {name: Composio, ats: ashby,
+    token: composio}, {name: Cursor / Anysphere, ats: ashby, token: cursor}, {name: Cyberhaven, ats: ashby, token: cyberhaven}, {name: DDN,
+    ats: ashby, token: ddn}, {name: Ema, ats: ashby, token: ema}, {name: Fairground, ats: ashby, token: Fairground}, {name: Firstwork,
+    ats: ashby, token: firstwork}, {name: Genera, ats: ashby, token: genera}, {name: Granica, ats: ashby, token: granica}, {name: Harvey,
+    ats: ashby, token: harvey}, {name: Hinge Health, ats: ashby, token: hinge-health}, {name: Inovalon, ats: ashby, token: Inovalon},
+  {name: kAIgentic, ats: ashby, token: kaigentic}, {name: Kandou, ats: ashby, token: kandou-ai}, {name: Kantiv, ats: ashby, token: kantiv},
+  {name: Kong, ats: ashby, token: kong}, {name: Korza.ai, ats: ashby, token: korza}, {name: Lyric, ats: ashby, token: lyric}, {name: Lyzr
+      AI, ats: ashby, token: lyzr}, {name: Meraki Labs, ats: ashby, token: meraki-labs}, {name: Mesh, ats: ashby, token: mesh}, {name: Nanonets,
+    ats: ashby, token: nanonets}, {name: Navi, ats: ashby, token: navi}, {name: NETGEAR, ats: ashby, token: netgear}, {name: Nightfall
+      AI, ats: ashby, token: nightfall-ai}, {name: Nirvana Insurance, ats: ashby, token: nirvana}, {name: Notion, ats: ashby, token: notion},
+  {name: OnePay, ats: ashby, token: oneapp}, {name: OpenAI, ats: ashby, token: openai}, {name: Oscilar, ats: ashby, token: oscilar},
+  {name: Percona, ats: ashby, token: percona}, {name: Plane, ats: ashby, token: plane}, {name: Pravah, ats: ashby, token: pravah}, {
+    name: Railway, ats: ashby, token: railway}, {name: Rox, ats: ashby, token: Rox-Data-Corp}, {name: Sardine, ats: ashby, token: sardine},
+  {name: Sarvam AI, ats: ashby, token: sarvam}, {name: SavvyMoney, ats: ashby, token: savvymoney}, {name: Sentient, ats: ashby, token: sentient},
+  {name: SigNoz, ats: ashby, token: signoz}, {name: Singular, ats: ashby, token: singular}, {name: Skyflow, ats: ashby, token: skyflow},
+  {name: Skylo, ats: ashby, token: skylo}, {name: Snowflake, ats: ashby, token: snowflake}, {name: Socure, ats: ashby, token: socure},
+  {name: Spector.ai, ats: ashby, token: spector-ai}, {name: SpotDraft, ats: ashby, token: spotdraft}, {name: Supa Health, ats: ashby,
+    token: supa}, {name: Supabase, ats: ashby, token: supabase}, {name: SurveyMonkey, ats: ashby, token: surveymonkey}, {name: Sycamore,
+    ats: ashby, token: sycamore}, {name: Tekion, ats: ashby, token: tekion}, {name: Temporal, ats: ashby, token: temporal}, {name: Tilt,
+    ats: ashby, token: tilthq}, {name: Trail, ats: ashby, token: trailhq}, {name: UiPath, ats: ashby, token: uipath}, {name: Wisdom
+      AI, ats: ashby, token: Wisdom-AI}, {name: Atlassian, ats: atlassian, token: atlassian}, {name: Microsoft, ats: eightfold, token: apply.careers.microsoft.com/microsoft.com,
+    search: software engineer}, {name: 6sense, ats: greenhouse, token: 6sense}, {name: Abnormal AI, ats: greenhouse, token: abnormalsecurity},
+  {name: Accompany Health, ats: greenhouse, token: accompanyhealth}, {name: Addepar, ats: greenhouse, token: addepar1}, {name: Agoda,
+    ats: greenhouse, token: agoda}, {name: AiDash, ats: greenhouse, token: aidashinc}, {name: Airbnb, ats: greenhouse, token: airbnb},
+  {name: AlphaSense India, ats: greenhouse, token: alphasenseindia}, {name: Anthropic, ats: greenhouse, token: anthropic}, {name: Apollo.io,
+    ats: greenhouse, token: apolloio}, {name: Arcana Analytics, ats: greenhouse, token: arcanaanalytics}, {name: Arcesium, ats: greenhouse,
+    token: arcesiumllc}, {name: Backbase, ats: greenhouse, token: workatbackbase}, {name: BitGo, ats: greenhouse, token: bitgo}, {name: Canonical,
+    ats: greenhouse, token: canonical}, {name: Celonis, ats: greenhouse, token: celonis}, {name: Chainguard, ats: greenhouse, token: chainguard},
+  {name: Clearwater, ats: greenhouse, token: clearwater}, {name: CloudSEK, ats: greenhouse, token: cloudsek}, {name: Cognite, ats: greenhouse,
+    token: cognite}, {name: Cohere Health, ats: greenhouse, token: coherehealth}, {name: Coinbase, ats: greenhouse, token: coinbase},
+  {name: Commvault, ats: greenhouse, token: commvault}, {name: Couchbase, ats: greenhouse, token: couchbaseinc}, {name: Coupang, ats: greenhouse,
+    token: coupang}, {name: CrashPlan, ats: greenhouse, token: crashplan}, {name: Crunchyroll, ats: greenhouse, token: crunchyroll},
+  {name: Databricks, ats: greenhouse, token: databricks}, {name: Datadog, ats: greenhouse, token: datadog}, {name: DeepIntent, ats: greenhouse,
+    token: deepintent}, {name: Deliveroo, ats: greenhouse, token: deliveroo}, {name: DoorDash India, ats: greenhouse, token: doordashindia},
+  {name: DriveWealth, ats: greenhouse, token: drivewealth}, {name: Druva, ats: greenhouse, token: druva}, {name: EarnIn, ats: greenhouse,
+    token: earnin}, {name: Elastic, ats: greenhouse, token: elastic}, {name: Eltropy, ats: greenhouse, token: eltropyinc}, {name: Emergent
+      Labs, ats: greenhouse, token: emergentlabsinc}, {name: Endor Labs, ats: greenhouse, token: endorlabs}, {name: Energy Exemplar,
+    ats: greenhouse, token: energyexemplarllc}, {name: Enterpret, ats: greenhouse, token: enterpret}, {name: Fastly, ats: greenhouse,
+    token: fastly}, {name: Fivetran, ats: greenhouse, token: fivetran}, {name: G-P, ats: greenhouse, token: globalizationpartners},
+  {name: GitLab, ats: greenhouse, token: gitlab}, {name: Glance, ats: greenhouse, token: glance}, {name: Glean, ats: greenhouse, token: gleanwork},
+  {name: Grafana Labs, ats: greenhouse, token: grafanalabs}, {name: Groww, ats: greenhouse, token: groww}, {name: Groww, ats: greenhouse,
+    token: growwreferrals}, {name: HackerRank, ats: greenhouse, token: hackerrank}, {name: Harness, ats: greenhouse, token: harnessinc},
+  {name: HighRadius, ats: greenhouse, token: highradius}, {name: IMC Trading, ats: greenhouse, token: imc}, {name: InMobi, ats: greenhouse,
+    token: inmobi}, {name: Instawork, ats: greenhouse, token: instawork}, {name: Insurity India, ats: greenhouse, token: insurityindia},
+  {name: JazzX AI, ats: greenhouse, token: jazzx-ai}, {name: Karya, ats: greenhouse, token: karya}, {name: Konovo, ats: greenhouse,
+    token: konovo}, {name: LogicMonitor, ats: greenhouse, token: logicmonitor}, {name: MerQube, ats: greenhouse, token: merqube}, {
+    name: Mesh, ats: greenhouse, token: mesh}, {name: Mixpanel, ats: greenhouse, token: mixpanel}, {name: MongoDB, ats: greenhouse,
+    token: mongodb}, {name: Nasuni, ats: greenhouse, token: nasuni}, {name: Nebius, ats: greenhouse, token: nebius}, {name: Neo4j, ats: greenhouse,
+    token: neo4j}, {name: Netskope, ats: greenhouse, token: netskope}, {name: New Relic, ats: greenhouse, token: newrelic}, {name: Nexla,
+    ats: greenhouse, token: nexla}, {name: NICE, ats: greenhouse, token: nice}, {name: Observe.AI, ats: greenhouse, token: observeai},
+  {name: Okta, ats: greenhouse, token: okta}, {name: OneTrust, ats: greenhouse, token: onetrust}, {name: OpenFX, ats: greenhouse, token: openfx},
+  {name: Ping Identity, ats: greenhouse, token: pingidentity}, {name: Plume, ats: greenhouse, token: plume}, {name: Prodigal, ats: greenhouse,
+    token: prodigal}, {name: project44, ats: greenhouse, token: project44}, {name: PubMatic, ats: greenhouse, token: pubmatic}, {name: Pure
+      Storage, ats: greenhouse, token: purestorage}, {name: Quince, ats: greenhouse, token: quince}, {name: Razorpay, ats: greenhouse,
+    token: razorpaysoftwareprivatelimited}, {name: Redwood Software, ats: greenhouse, token: redwoodsoftware}, {name: Rubrik, ats: greenhouse,
+    token: rubrik}, {name: SambaNova Systems, ats: greenhouse, token: sambanovasystems}, {name: Samsara, ats: greenhouse, token: samsara},
+  {name: Schrodinger, ats: greenhouse, token: schrdinger}, {name: Showpad, ats: greenhouse, token: showpad}, {name: SingleStore, ats: greenhouse,
+    token: singlestore}, {name: slice, ats: greenhouse, token: slice}, {name: Smartsheet, ats: greenhouse, token: smartsheet}, {name: SolarWinds,
+    ats: greenhouse, token: solarwinds}, {name: Squarepoint Capital, ats: greenhouse, token: squarepointcapital}, {name: Starburst,
+    ats: greenhouse, token: starburst}, {name: StarTree, ats: greenhouse, token: startree}, {name: Stripe, ats: greenhouse, token: stripe},
+  {name: Sumo Logic, ats: greenhouse, token: sumologic}, {name: SuperApp, ats: greenhouse, token: superapp}, {name: Sureify, ats: greenhouse,
+    token: sureify}, {name: Tide, ats: greenhouse, token: tide}, {name: Toast, ats: greenhouse, token: toast}, {name: Together AI, ats: greenhouse,
+    token: togetherai}, {name: Truecaller, ats: greenhouse, token: truecaller}, {name: TrueFoundry, ats: greenhouse, token: truefoundry},
+  {name: Turing, ats: greenhouse, token: turing}, {name: Twilio, ats: greenhouse, token: twilio}, {name: Verse Innovation, ats: greenhouse,
+    token: verse}, {name: Yugabyte, ats: greenhouse, token: yugabyte}, {name: Zenoti, ats: greenhouse, token: zenoti}, {name: Zeta Global,
+    ats: greenhouse, token: zetaglobal}, {name: ZoomInfo, ats: greenhouse, token: zoominfo}, {name: Zscaler, ats: greenhouse, token: zscaler},
+  {name: Zuora, ats: greenhouse, token: zuora}, {name: 100ms, ats: lever, token: 100ms}, {name: Acceldata, ats: lever, token: acceldata},
+  {name: Auxia, ats: lever, token: auxia}, {name: Bazaarvoice, ats: lever, token: bazaarvoice}, {name: CLO Virtual Fashion, ats: lever,
+    token: clovirtualfashion}, {name: Coupa, ats: lever, token: coupa}, {name: CRED, ats: lever, token: cred}, {name: Doxel, ats: lever,
+    token: doxel}, {name: Dozee, ats: lever, token: dozee}, {name: FamPay, ats: lever, token: fampay}, {name: Fi Money, ats: lever,
+    token: fi}, {name: Fi Money, ats: lever, token: epifi}, {name: Gushwork, ats: lever, token: gushwork}, {name: Hevo Data, ats: lever,
+    token: hevodata}, {name: HighLevel, ats: lever, token: gohighlevel}, {name: Jeeves, ats: lever, token: tryjeeves}, {name: Kobie,
+    ats: lever, token: kobie}, {name: Level AI, ats: lever, token: levelai}, {name: Loop, ats: lever, token: Loop%20AI}, {name: Matillion,
+    ats: lever, token: matillion}, {name: Meesho, ats: lever, token: meesho}, {name: Mindtickle, ats: lever, token: mindtickle}, {name: Netomi,
+    ats: lever, token: netomi}, {name: Neuron7, ats: lever, token: neuron7}, {name: Onehouse, ats: lever, token: Onehouse}, {name: Paytm,
+    ats: lever, token: paytm}, {name: Pocket FM, ats: lever, token: pocketfm}, {name: Porter, ats: lever, token: porter}, {name: Resilinc,
+    ats: lever, token: resilinc}, {name: Smarsh, ats: lever, token: smarsh}, {name: Sonatype, ats: lever, token: sonatype}, {name: Sprinto,
+    ats: lever, token: Sprinto}, {name: Stable Money, ats: lever, token: stable-money1}, {name: TTEC Digital, ats: lever, token: ttecdigital},
+  {name: Upscale AI, ats: lever, token: upscale-ai}, {name: ValGenesis, ats: lever, token: valgenesis}, {name: Zeta, ats: lever, token: zeta},
+  {name: Zimperium, ats: lever, token: zimperium}, {name: JPMorgan Chase, ats: oraclecloud, token: jpmc.fa.oraclecloud.com/CX_1001/300000081145775},
+  {name: Oracle, ats: oraclecloud, token: eeho.fa.us2.oraclecloud.com/CX_45001/300001842985425}, {name: Arista Networks, ats: smartrecruiters,
+    token: AristaNetworks}, {name: Freshworks, ats: smartrecruiters, token: Freshworks}, {name: Grab, ats: smartrecruiters, token: Grab},
+  {name: Jitterbit, ats: smartrecruiters, token: Jitterbit}, {name: LinkedIn, ats: smartrecruiters, token: LinkedIn3}, {name: PhonePe,
+    ats: smartrecruiters, token: PHONEPELIMITED}, {name: ServiceNow, ats: smartrecruiters, token: ServiceNow}, {name: Swiggy, ats: smartrecruiters,
+    token: Swiggy}, {name: Unacademy, ats: smartrecruiters, token: Unacademy}, {name: Adobe, ats: workday, token: adobe.wd5/external_experienced},
+  {name: Applied Materials, ats: workday, token: amat.wd1/External}, {name: Barclays, ats: workday, token: barclays.wd3/External_Career_Site_Barclays},
+  {name: BlackRock, ats: workday, token: blackrock.wd1/BlackRock_Professional}, {name: Blackstone, ats: workday, token: blackstone.wd1/Blackstone_Careers},
+  {name: Broadcom, ats: workday, token: broadcom.wd1/External_Career}, {name: Broadridge, ats: workday, token: broadridge.wd5/Careers},
+  {name: BrowserStack, ats: workday, token: browserstack.wd3/External}, {name: Cadence, ats: workday, token: cadence.wd1/External_Careers,
+    search: software}, {name: Capital One, ats: workday, token: capitalone.wd12/Capital_One}, {name: Cisco, ats: workday, token: cisco.wd5/Cisco_Careers},
+  {name: Citi, ats: workday, token: citi.wd5/2}, {name: CME Group, ats: workday, token: cmegroup.wd1/cme_careers}, {name: Commonwealth
+      Bank of Australia, ats: workday, token: cba.wd3/CommBank_Careers}, {name: DBS Bank, ats: workday, token: dbs.wd3/DBS_Careers},
+  {name: Deutsche Bank, ats: workday, token: db.wd3/DBWebsite}, {name: eBay, ats: workday, token: ebay.wd5/apply}, {name: Equifax, ats: workday,
+    token: equifax.wd5/external}, {name: Expedia Group, ats: workday, token: expedia.wd108/search}, {name: Fidelity Investments, ats: workday,
+    token: fmr.wd1/FidelityCareers}, {name: FIS, ats: workday, token: fis.wd5/SearchJobs}, {name: Fiserv, ats: workday, token: fiserv.wd5/EXT},
+  {name: Fractal Analytics, ats: workday, token: fractal.wd1/Careers}, {name: HPE, ats: workday, token: hpe.wd5/Jobsathpe}, {name: Intel,
+    ats: workday, token: intel.wd1/External}, {name: Invesco, ats: workday, token: invesco.wd1/IVZ}, {name: Lloyds Technology Centre,
+    ats: workday, token: lbg.wd3/Lloyds_Technology_Centre}, {name: Lowe's, ats: workday, token: lowes.wd5/LWS_External_CS}, {name: LSEG
+      / London Stock Exchange Group, ats: workday, token: lseg.wd3/Careers}, {name: Maersk, ats: workday, token: maersk.wd3/Maersk_Careers},
+  {name: Marvell, ats: workday, token: marvell.wd1/MarvellCareers, search: software}, {name: Mastercard, ats: workday, token: mastercard.wd1/CorporateCareers},
+  {name: Micron Technology, ats: workday, token: micron.wd1/External}, {name: Morgan Stanley, ats: workday, token: ms.wd5/External},
+  {name: NAB — National Australia Bank, ats: workday, token: nab.wd3/nab_careers}, {name: Nasdaq, ats: workday, token: nasdaq.wd1/Global_External_Site},
+  {name: Northern Trust, ats: workday, token: ntrs.wd1/NorthernTrust}, {name: NVIDIA, ats: workday, token: nvidia.wd5/NVIDIAExternalCareerSite},
+  {name: PayPal, ats: workday, token: paypal.wd1/jobs}, {name: Philips, ats: workday, token: philips.wd3/jobs-and-careers}, {name: Postman,
+    ats: workday, token: postman.wd108/careers}, {name: S&P Global, ats: workday, token: spgi.wd5/SPGI_Careers}, {name: Salesforce,
+    ats: workday, token: salesforce.wd12/External_Career_Site}, {name: State Street, ats: workday, token: statestreet.wd1/Global}, {
+    name: Target, ats: workday, token: target.wd5/targetcareers}, {name: TransUnion, ats: workday, token: transunion.wd5/TransUnion},
+  {name: U.S. Bank, ats: workday, token: usbank.wd1/US_Bank_Careers}, {name: Uniphore, ats: workday, token: uniphore.wd503/Uniphore},
+  {name: Vanguard, ats: workday, token: vanguard.wd5/vanguard_external}, {name: Visa, ats: workday, token: visa.wd5/visa}, {name: Walmart,
+    ats: workday, token: walmart.wd504/WalmartExternal}, {name: Wells Fargo, ats: workday, token: wf.wd1/WellsFargoJobs}]

@@ -1,6 +1,13 @@
 {
   "enabledPlugins": {
     "firecrawl@claude-plugins-official": true,
-    "brightdata-plugin@claude-plugins-official": true
+    "brightdata-plugin@claude-plugins-official": true,
+    "cv-builder@anthropic-plugin-directory": true,
+    "develop21-jobs@anthropic-plugin-directory": true,
+    "career-compass@anthropic-plugin-directory": true,
+    "job-hunt-copilot-india@anthropic-plugin-directory": true,
+    "jd-resume-tailor@anthropic-plugin-directory": true,
+    "pokebot.ai-career-coach@anthropic-plugin-directory": true,
+    "ats-resume-checker-resume-builder---resumenext@anthropic-plugin-directory": true
   }
 }

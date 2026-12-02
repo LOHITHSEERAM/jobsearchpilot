@@ -1,0 +1,378 @@
+{
+  "absolute_url": "https://job-boards.greenhouse.io/twilio/jobs/8319434",
+  "data_compliance": [
+    {
+      "type": "gdpr",
+      "requires_consent": false,
+      "requires_processing_consent": false,
+      "requires_retention_consent": false,
+      "retention_period": null,
+      "demographic_data_consent_applies": true
+    }
+  ],
+  "internal_job_id": 3596614,
+  "location": {
+    "name": "Remote - India"
+  },
+  "metadata": [
+    {
+      "id": 259693,
+      "name": "Job Code",
+      "value": "TP4EG5104-1",
+      "value_type": "single_select"
+    }
+  ],
+  "id": 8319434,
+  "updated_at": "2026-11-26T10:23:47-05:00",
+  "requisition_id": "51164",
+  "title": "Staff, Software Engineer (L4)",
+  "company_name": "Twilio",
+  "first_published": "2026-11-02T04:44:40-05:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Who we are&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;At Twilio, we’re shaping the future of communications, all from the comfort of our homes. We deliver innovative solutions to&lt;a class=&quot;c-link&quot; href=&quot;https://customers.twilio.com/&quot; target=&quot;_blank&quot; data-stringify-link=&quot;https://customers.twilio.com/&quot; data-sk=&quot;tooltip_parent&quot;&gt;&amp;nbsp;hundreds of thousands of businesses&amp;nbsp;&lt;/a&gt;and empower millions of developers worldwide to craft personalized customer experiences.&lt;/p&gt;\n&lt;p&gt;Our dedication to &lt;a class=&quot;c-link&quot; href=&quot;https://www.twilio.com/en-us/blog/open-work&quot; target=&quot;_blank&quot; data-stringify-link=&quot;https://www.twilio.com/en-us/blog/open-work&quot; data-sk=&quot;tooltip_parent&quot;&gt;remote-first work&lt;/a&gt;, and strong culture of connection and global inclusion means that no matter your location, you’re part of a vibrant team with diverse experiences making a global impact each day. As we continue to revolutionize how the world interacts, we’re acquiring new skills and experiences that make work feel truly rewarding. Your career at Twilio is in your hands.&lt;br&gt;&lt;span style=&quot;color: rgb(255, 255, 255);&quot;&gt;.&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Hiring and how we work&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;We use Artificial Intelligence (AI) to help make our hiring process efficient. That said, every hiring decision is made by real Twilions!&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;Also, while we are a remote-first company, you may be asked to report in person on an ad-hoc basis for team gatherings, functional off-sites or customer meetings.&lt;br&gt;&lt;span style=&quot;color: rgb(255, 255, 255);&quot;&gt;.&lt;/span&gt;&lt;strong&gt; &lt;/strong&gt;&lt;/p&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;See yourself at Twilio&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Join the team as our next Staff engineer (L4) on Twilio’s Segment, Data Pipelines team.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;About the job&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;As a Staff Engineer on the Twilio Segment Data platform/ pipelines team, you’ll build and scale systems that process several hundred thousands of data points per second. You will lead the development of high-scale ingestion and data processing systems You&#39;ll be designing, operating and maintaining complex distributed systems, ensuring reliability, performance, and cost-efficiency while querying petabytes of data for our customer data platform (CDP).&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;In this role, you’ll:&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Design and deliver robust, high-scale routing experiences for the Data platform/ pipelines team for Twilio Segment.&lt;/li&gt;\n&lt;li&gt;Ship features that opt for high availability and throughput with eventual consistency&lt;/li&gt;\n&lt;li&gt;Collaborate with engineering and product leads, as well as teams across Twilio Segment&lt;/li&gt;\n&lt;li&gt;Support the reliability and security of the platform&lt;/li&gt;\n&lt;li&gt;Build and optimize globally available and highly scalable distributed systems&lt;/li&gt;\n&lt;li&gt;Be able to act as a team Tech Lead as needed&lt;/li&gt;\n&lt;li&gt;Mentor other engineers on the team in technical architecture and design&lt;/li&gt;\n&lt;li&gt;Partner with application teams to deliver end to end customer success.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Qualifications&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Twilio values diverse experiences from all kinds of industries, and we encourage everyone who meets the required qualifications to apply. If your career is just starting or hasn&#39;t followed a traditional path, don&#39;t let that stop you from considering Twilio. We are always looking for people who will bring something new to the table!&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;*Required:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Bachelor’s or Master’s degree in Computer Science, Engineering, or related field.&lt;/li&gt;\n&lt;li&gt;Hands-on experience with high-scale messaging/streaming systems (several thousand events/sec) and processing engines ( 1M+ events/sec).&lt;/li&gt;\n&lt;/ul&gt;\n&lt;ul&gt;\n&lt;li&gt;8+ years of experience writing production-grade code in a modern programming language&lt;/li&gt;\n&lt;li&gt;Strong theoretical fundamentals and hands-on experience designing and implementing highly available and performant fault-tolerant distributed systems.&lt;/li&gt;\n&lt;li&gt;Experience programming in one or more of the following: Go, Java, Scala, or similar languages&lt;/li&gt;\n&lt;li&gt;Well-versed in concurrent programming, along with a solid grasp of Linux systems and networking concepts.&lt;/li&gt;\n&lt;li&gt;Experience operating large-scale, distributed systems on top of cloud infrastructure such as Amazon Web Services (AWS) or Google Cloud Platform (GCP)&lt;/li&gt;\n&lt;li&gt;Experience in message passing systems (e.g., Kafka, AWS Kinesis) and/or modern stream processing systems (e.g., Spark, Flink).&lt;/li&gt;\n&lt;li&gt;Have hands-on experience with container orchestration frameworks (e.g. Kubernetes, EKS, ECS)&lt;/li&gt;\n&lt;li&gt;Leverage best-in-class development productivity practices including AI tooling.&lt;/li&gt;\n&lt;li&gt;Experience shipping services (products) following CI/CD development paradigm.&lt;/li&gt;\n&lt;li&gt;Deep understanding of architectural patterns of high-scale web applications (e.g., well-designed APIs, high volume data pipelines, efficient algorithms)&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Desired:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Ideally domain expertise in the Modern Data stack with experience in developing cloud-based data solution components and architecture covering data ingestion, data processing and data storage&lt;/li&gt;\n&lt;li&gt;Have a track record of successfully leading teams, large projects, or owned and built an important, complex system end to end, delivered iteratively.&lt;/li&gt;\n&lt;li&gt;Excellent written and verbal technical communication skills to convey complex technical concepts effectively.Comfortable asking questions and taking initiative to solve problems where it is often necessary to “&lt;a href=&quot;https://www.twilio.com/en-us/company/values&quot;&gt;draw the owl&lt;/a&gt;”&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Location&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;This role will be based in any of the permitted 5 India states (Delhi, Karnataka, Maharashtra, Telangana &amp;amp; TamilNadu)&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Travel&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;We prioritize connection and opportunities to build relationships with our customers and each other. For this role, you may be required to travel occasionally to participate in project or team in-person meetings.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;What We Offer&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Working at Twilio offers many benefits, including competitive pay, generous time off, ample parental and wellness leave, healthcare, a retirement savings program, and much more. Offerings vary by location.&lt;/p&gt;&lt;div class=&quot;content-conclusion&quot;&gt;&lt;p&gt;&lt;span style=&quot;color: rgb(255, 255, 255);&quot;&gt;.&lt;/span&gt;&lt;strong&gt; &lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Twilio thinks big. Do you?&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;We like to solve problems, take initiative, pitch in when needed, and are always up for trying new things. That&#39;s why we seek out colleagues who embody our values — something we call &lt;a href=&quot;https://www.twilio.com/company/values&quot;&gt;Twilio Magic&lt;/a&gt;. Additionally, we empower employees to build &lt;a href=&quot;https://twilio.org/support-and-resources/impact-fund&quot;&gt;positive change in their communities&lt;/a&gt; by supporting their volunteering and donation efforts.&lt;/p&gt;\n&lt;p&gt;So, if you&#39;re ready to unleash your full potential, do your best work, and be the best version of yourself, apply now! If this role isn&#39;t what you&#39;re looking for, &lt;a href=&quot;https://www.twilio.com/company/jobs#open-positions&quot;&gt;please consider other open positions.&lt;/a&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(255, 255, 255);&quot;&gt;.&lt;/span&gt;&lt;strong&gt; &lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Stay alert to recruitment fraud&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;We care about your safety. Scammers sometimes impersonate Twilio recruiters through fake job postings, emails, websites, or messages. Please ensure you are engaging with an official @&lt;a href=&quot;http://twilio.com&quot;&gt;twilio.com&lt;/a&gt; email address. We will never ask for payment, gift cards, cryptocurrency, or banking information during the recruiting process. We do not make job offers without a formal interview process or conduct interviews exclusively through text-based messaging apps.&lt;br&gt;&lt;span style=&quot;color: rgb(255, 255, 255);&quot;&gt;.&lt;/span&gt;&lt;strong&gt; &lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Twilio is proud to be an equal opportunity employer.&lt;/strong&gt; We do not discriminate based upon race, religion, color, national origin, sex (including pregnancy, childbirth, reproductive health decisions, or related medical conditions), sexual orientation, gender identity, gender expression, age, status as a protected veteran, status as an individual with a disability, genetic information, political views or activity, or other applicable legally protected characteristics. We also consider qualified applicants with criminal histories, consistent with applicable federal, state and local law. Qualified applicants with arrest or conviction records will be considered for employment in accordance with the Los Angeles County Fair Chance Ordinance for Employers and the California Fair Chance Act. Additionally, Twilio participates in the E-Verify program in certain locations, as required by law.&lt;/p&gt;&lt;/div&gt;",
+  "departments": [
+    {
+      "id": 637,
+      "name": "Engineering",
+      "child_ids": [],
+      "parent_id": 70437
+    }
+  ],
+  "offices": [
+    {
+      "id": 85541,
+      "name": "Remote - India",
+      "location": null,
+      "child_ids": [],
+      "parent_id": 74919
+    }
+  ],
+  "ai_disclaimer": null,
+  "include_ai_disclaimer": null,
+  "ai_opt_out_request_url": null,
+  "compliance": null,
+  "demographic_questions": {
+    "header": "International - Self-Identification of Demographic Information",
+    "description": "<p style=\"text-align: left;\">Twilio invites you to self-identify certain personal demographic information to help continue our mission to foster inclusivity in our workplace. Completing this survey is voluntary, but we do hope that you will participate because your responses help us measure the effectiveness of our outreach and recruitment activities. Responding is completely optional and voluntary and will not be used for the purposes of any employment decision. Any information you provide is confidential and is not accessible by recruiters, hiring managers or the interview team at any time. This data is collected, stored and otherwise processed in accordance with legal requirements.</p>\n<p style=\"text-align: left;\">We hope you will join us in our commitment and enthusiasm for making Twilio a place where everyone belongs!</p>",
+    "questions": [
+      {
+        "id": 353,
+        "label": "Voluntary Self-Identification of Gender",
+        "required": true,
+        "type": "multi_value_multi_select",
+        "answer_options": [
+          {
+            "id": 1753,
+            "label": "Male",
+            "free_form": false,
+            "decline_to_answer": false
+          },
+          {
+            "id": 1754,
+            "label": "Female",
+            "free_form": false,
+            "decline_to_answer": false
+          },
+          {
+            "id": 4745,
+            "label": "Transgender",
+            "free_form": false,
+            "decline_to_answer": false
+          },
+          {
+            "id": 4746,
+            "label": "Gender Nonconforming ",
+            "free_form": false,
+            "decline_to_answer": false
+          },
+          {
+            "id": 3552,
+            "label": "I don't wish to answer",
+            "free_form": false,
+            "decline_to_answer": true
+          }
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "description": null,
+      "label": "First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "first_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Last Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "last_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Preferred First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "preferred_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Email",
+      "required": true,
+      "fields": [
+        {
+          "name": "email",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Phone",
+      "required": true,
+      "fields": [
+        {
+          "name": "phone",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Resume/CV",
+      "required": true,
+      "fields": [
+        {
+          "name": "resume",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "resume_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Cover Letter",
+      "required": false,
+      "fields": [
+        {
+          "name": "cover_letter",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "cover_letter_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "LinkedIn Profile",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_70140041",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "<p><em>Please click all that apply</em></p>",
+      "label": "How did you hear about Twilio?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_70140042[]",
+          "type": "multi_value_multi_select",
+          "values": [
+            {
+              "label": "Careers Website",
+              "value": 757780324
+            },
+            {
+              "label": "LinkedIn",
+              "value": 757780325
+            },
+            {
+              "label": "Twitter",
+              "value": 757780326
+            },
+            {
+              "label": "Glassdoor",
+              "value": 757780327
+            },
+            {
+              "label": "Indeed",
+              "value": 757780328
+            },
+            {
+              "label": "Twilio Blog",
+              "value": 757780329
+            },
+            {
+              "label": "Conference or Event",
+              "value": 757780330
+            },
+            {
+              "label": "Content (e.g. videos, ads, billboards etc)",
+              "value": 757780331
+            },
+            {
+              "label": "Other",
+              "value": 757780332
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Are you legally authorized to work in the country in which this role is located?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_70140043",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "What is the source of your right to work where this role is listed?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_70140044",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Citizen or permanent resident where this role is listed",
+              "value": 757780333
+            },
+            {
+              "label": "Citizen of a country with an unlimited right to work where this role is listed",
+              "value": 757780334
+            },
+            {
+              "label": "Valid visa with permission to work with any employer where this role is listed",
+              "value": 757780335
+            },
+            {
+              "label": "I do not currently have an unlimited right to work where this role is listed and will require sponsorship",
+              "value": 757780336
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "<p><a href=\"https://www.twilio.com/en-us/legal/privacy/Global-Applicant-Privacy-Notice\" target=\"_blank\" rel=\"noopener\" data-saferedirecturl=\"https://www.google.com/url?q=https://www.twilio.com/en-us/legal/privacy/Global-Applicant-Privacy-Notice&amp;source=gmail&amp;ust=1709314682155000&amp;usg=AOvVaw1NNgXTFu_UXYAYbZY8SC-a\">Twilio Applicant Privacy Policy</a></p>",
+      "label": "By clicking the \"Acknowledge\" button, you acknowledge that Twilio processes data in accordance with the Twilio Applicant Privacy Policy.",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_70140045[]",
+          "type": "multi_value_multi_select",
+          "values": [
+            {
+              "label": "Acknowledge",
+              "value": 757780337
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "<p><a href=\"https://www.twilio.com/en-us/company/jobs/candidate-ai-policy\" target=\"_blank\" rel=\"noopener\">Candidate AI Responsible Use Policy</a></p>",
+      "label": "By checking this box, I confirm I have read, reviewed and understood the guidelines outlined in the Candidate AI Responsible Use Policy. I affirm that all the information and materials I submit throughout my application and candidacy will reflect my own work and experience.",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_70140046[]",
+          "type": "multi_value_multi_select",
+          "values": [
+            {
+              "label": "Acknowledge",
+              "value": 757780338
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "location_questions": [
+    {
+      "description": null,
+      "label": "Longitude",
+      "required": true,
+      "fields": [
+        {
+          "name": "longitude",
+          "type": "input_hidden",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Latitude",
+      "required": true,
+      "fields": [
+        {
+          "name": "latitude",
+          "type": "input_hidden",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Location",
+      "required": true,
+      "fields": [
+        {
+          "name": "location",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    }
+  ]
+}

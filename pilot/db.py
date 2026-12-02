@@ -41,15 +41,48 @@ CREATE TABLE IF NOT EXISTS decisions (
   applied_at     TEXT,
   decided_at     TEXT NOT NULL
 );
+
+-- The eligibility verdict, recorded before any model is called. The knockout
+-- question is the only documented automatic rejection in the modern stack, and
+-- it fires on a form answer at submission without ever reading the resume. A
+-- hard_no here means no score and no tailored resume is spent on the posting.
+CREATE TABLE IF NOT EXISTS knockouts (
+  job_id       INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
+  verdict      TEXT NOT NULL,
+  blockers     TEXT NOT NULL,
+  must_answer  TEXT NOT NULL,
+  form_read    INTEGER NOT NULL,
+  checked_at   TEXT NOT NULL
+);
 """
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    """Local time, carrying its UTC offset.
+
+    This used to return UTC while decisions.py computed the follow-up nudge and
+    the "due today" query from `date.today()`, which is local. In IST those two
+    clocks disagree for the first five and a half hours of every day: a job
+    marked applied at 02:00 IST recorded yesterday's date and then got an
+    effective eight-day nudge instead of seven.
+
+    Local-with-offset keeps the stamp unambiguous while making the DATE in it
+    the same date the user is living in. Rows written earlier carry +00:00 and
+    still parse.
+    """
+    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def connect(path=None):
-    conn = sqlite3.connect(str(path or DB_PATH))
+def today():
+    """The date `now()` falls on. Use this, never date.today(), so a single
+    clock drives both the timestamps and the day arithmetic."""
+    return datetime.now().astimezone().date()
+
+
+def connect(path=None, threads=False):
+    """threads=True for the threaded server: the connection is then shared
+    across handler threads, which serialise on Handler.lock."""
+    conn = sqlite3.connect(str(path or DB_PATH), check_same_thread=not threads)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
@@ -95,10 +128,47 @@ def upsert_job(conn, job):
 
 
 def unscored_jobs(conn):
+    """Jobs with no score yet, excluding ones already ruled ineligible.
+
+    Scoring costs a model call per posting, so a known hard_no is dropped here
+    rather than paid for and discarded later.
+    """
     return conn.execute(
-        "SELECT j.* FROM jobs j LEFT JOIN scores s ON s.job_id = j.id"
+        "SELECT j.* FROM jobs j"
+        " LEFT JOIN scores s ON s.job_id = j.id"
+        " LEFT JOIN knockouts k ON k.job_id = j.id"
         " WHERE s.job_id IS NULL"
+        "   AND (k.verdict IS NULL OR k.verdict != 'hard_no')"
     ).fetchall()
+
+
+def ungated_jobs(conn):
+    return conn.execute(
+        "SELECT j.* FROM jobs j LEFT JOIN knockouts k ON k.job_id = j.id"
+        " WHERE k.job_id IS NULL"
+    ).fetchall()
+
+
+def save_knockout(conn, job_id, verdict):
+    conn.execute(
+        "INSERT OR REPLACE INTO knockouts"
+        " (job_id, verdict, blockers, must_answer, form_read, checked_at)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (job_id, verdict["verdict"], json.dumps(verdict["blockers"]),
+         json.dumps(verdict["must_answer"]), int(verdict["form_was_read"]), now()),
+    )
+    conn.commit()
+
+
+def knockout_for(conn, job_id):
+    row = conn.execute("SELECT * FROM knockouts WHERE job_id = ?",
+                       (job_id,)).fetchone()
+    if row is None:
+        return None
+    data = dict(row)
+    data["blockers"] = json.loads(data["blockers"])
+    data["must_answer"] = json.loads(data["must_answer"])
+    return data
 
 
 def all_jobs(conn):
@@ -128,9 +198,10 @@ def ranked(conn):
 def counts(conn):
     total = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
     scored = conn.execute("SELECT COUNT(*) FROM scores").fetchone()[0]
-    today = datetime.now(timezone.utc).date().isoformat()
+    # Same clock as now(), so "new today" means the user's today.
     fresh = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE first_seen_at LIKE ?", (f"{today}%",)
+        "SELECT COUNT(*) FROM jobs WHERE first_seen_at LIKE ?",
+        (f"{today().isoformat()}%",)
     ).fetchone()[0]
     return {"total": total, "scored": scored, "new_today": fresh}
 

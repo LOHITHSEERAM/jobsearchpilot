@@ -1,0 +1,389 @@
+{
+  "absolute_url": "https://jobs.solarwinds.com/job-detail/?gh_jid=4756325005&gh_jid=4756325005",
+  "data_compliance": [
+    {
+      "type": "gdpr",
+      "requires_consent": false,
+      "requires_processing_consent": false,
+      "requires_retention_consent": false,
+      "retention_period": null,
+      "demographic_data_consent_applies": false
+    }
+  ],
+  "internal_job_id": 4464472005,
+  "location": {
+    "name": "Bangalore, India"
+  },
+  "metadata": [
+    {
+      "id": 5302367005,
+      "name": "Cost Center",
+      "value": "R&D - Core Engineering",
+      "value_type": "single_select"
+    },
+    {
+      "id": 13120331005,
+      "name": "ELT",
+      "value": null,
+      "value_type": "single_select"
+    },
+    {
+      "id": 11951739005,
+      "name": "ELT+1",
+      "value": "Mark Martin",
+      "value_type": "short_text"
+    },
+    {
+      "id": 11951822005,
+      "name": "HM+1",
+      "value": "Karthik Muralidharan",
+      "value_type": "short_text"
+    },
+    {
+      "id": 11951707005,
+      "name": "Business Unit",
+      "value": "Core",
+      "value_type": "single_select"
+    },
+    {
+      "id": 11951738005,
+      "name": "Category",
+      "value": null,
+      "value_type": "single_select"
+    },
+    {
+      "id": 11951737005,
+      "name": "Sales Region",
+      "value": null,
+      "value_type": "single_select"
+    }
+  ],
+  "id": 4756325005,
+  "updated_at": "2026-11-26T05:28:55-05:00",
+  "requisition_id": "203021",
+  "title": "Staff Site Reliability Engineer",
+  "company_name": "SolarWinds",
+  "first_published": "2026-11-26T05:28:55-05:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;At SolarWinds, we’re a people-first company. Our purpose is to enrich the lives of the people we serve—including our employees, customers, shareholders, partners, and communities. Join us in our mission to help customers accelerate business transformation with simple, powerful, and secure solutions.&lt;/p&gt;\n&lt;p&gt;The ideal candidate thrives in an innovative, fast-paced environment and is collaborative, accountable, ready, and empathetic. We’re looking for individuals who believe they can accomplish more as a team and create lasting growth for themselves and others. We hire based on attitude, competency, and commitment. Solarians are ready to advance our world-class solutions in a fast-paced environment and accept the challenge to lead with purpose. If you’re looking to build your career with an exceptional team, you’ve come to the right place. Join SolarWinds and grow with us!&lt;/p&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;Your Role&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;You will help build and evolve the shared platform capabilities that product teams depend on to ship and operate services safely at scale.&lt;/li&gt;\n&lt;li&gt;You will work across platform, software engineering, security, and product to make reliability a first-class engineering input from design through operation. In this platform-focused role, you will shape technical direction for shared infrastructure and developer-facing capabilities, improve how services are built and run on AWS, and create the paved roads, guardrails, and self-service capabilities that make good operational behavior easier by default.&lt;/li&gt;\n&lt;li&gt;This role is for someone who can move comfortably between architecture, automation, incident response, platform design, and technical leadership without losing sight of outcomes. You should be excited not only by solving hard problems directly, but by turning repeated operational pain into platform capabilities, standards, and automation that improve engineering effectiveness across teams.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Your Impact&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Lead high-complexity platform and reliability initiatives with sustained impact across multiple teams or business-critical systems, improving availability, performance, scalability, and release confidence.&lt;/li&gt;\n&lt;li&gt;Define and operationalize reliability standards for shared platform services and critical workloads, including SLIs, SLOs, error budgets, alerting strategy, and operational readiness expectations.&lt;/li&gt;\n&lt;li&gt;Design, build, and evolve reusable AWS and Kubernetes platform capabilities that become the preferred path for provisioning, deployment, observability, resilience, and safe service operation.&lt;/li&gt;\n&lt;li&gt;Improve deployment safety, progressive delivery, rollback strategy, capacity planning, and operational automation in partnership with product and platform teams.&lt;/li&gt;\n&lt;li&gt;Turn repeated operational pain and toil into durable automation, standards, and self-service capabilities that materially improve engineering productivity and consistency.&lt;/li&gt;\n&lt;li&gt;Participate in on-call for business-critical systems, lead or support incident response when needed, and use production insights to drive systemic improvements rather than temporary fixes.&lt;/li&gt;\n&lt;li&gt;Influence architecture and technical tradeoffs with reliability, security, and operability in mind, balancing long-term platform health with delivery speed.&lt;/li&gt;\n&lt;li&gt;Raise the engineering bar through mentorship, design reviews, incident leadership, and strong technical judgment across the organization.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What Success Looks Like&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Product teams can provision, deploy, and operate services more safely with less manual effort because of the platform capabilities you help create.&lt;/li&gt;\n&lt;li&gt;Reliability expectations are clearer, better instrumented, and more consistently applied across services.&lt;/li&gt;\n&lt;li&gt;Repeated operational pain is converted into automation, guardrails, and standards that scale beyond a single team.&lt;/li&gt;\n&lt;li&gt;Engineering teams trust and adopt the paved road because it improves both speed and safety.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What Helps You Thrive&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;You have a strong platform mindset and care about building durable capabilities that improve the experience and effectiveness of internal engineering teams.&lt;/li&gt;\n&lt;li&gt;You think in systems and can connect technical decisions to customer and business outcomes.&lt;/li&gt;\n&lt;li&gt;You are hands-on and pragmatic, with strong engineering judgment about when to go deep, when to simplify, and how to balance reliability with delivery speed.&lt;/li&gt;\n&lt;li&gt;You lead through influence, not title, and help other engineers make better decisions.&lt;/li&gt;\n&lt;li&gt;You stay calm under pressure and bring clarity during incidents and ambiguous technical situations.&lt;/li&gt;\n&lt;li&gt;You care deeply about customer experience and understand that strong reliability engineering is as much about prevention and learning as it is about response.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Your Experience&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Proven experience as a senior engineer in site reliability engineering, platform engineering, cloud infrastructure, or a similarly hands-on reliability-focused role, typically built over 8+ years in software or infrastructure engineering.&lt;/li&gt;\n&lt;li&gt;Demonstrated track record of driving outcomes that improve how multiple teams build, deploy, and operate services, not just owning a single system well.&lt;/li&gt;\n&lt;li&gt;Strong experience operating cloud-native environments on AWS, with deep familiarity in Kubernetes and infrastructure as code.&lt;/li&gt;\n&lt;li&gt;Experience designing and improving CI/CD or GitOps-based delivery systems with a focus on reliability, safety, repeatability, and developer enablement.&lt;/li&gt;\n&lt;li&gt;Strong experience with observability practices, production diagnostics, incident response, postmortems, and reliability mechanisms such as SLIs, SLOs, and error budgets.&lt;/li&gt;\n&lt;li&gt;Proficiency in one or more scripting or programming languages such as Python, Go, or Bash, with a track record of building automation that meaningfully reduces operational effort.&lt;/li&gt;\n&lt;li&gt;Comfortable using modern AI-assisted engineering tools to accelerate troubleshooting, automation, analysis, and documentation, with sound judgment to validate outputs in production environments.&lt;/li&gt;\n&lt;li&gt;Experience with security-minded engineering practices such as secrets management, access control, encryption, and secure-by-design operational patterns.&lt;/li&gt;\n&lt;li&gt;Experience working with ClickHouse and Kafka is a plus.&lt;/li&gt;\n&lt;li&gt;Experience working in SaaS environments with high availability and customer-facing reliability expectations is a plus.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;div class=&quot;content-conclusion&quot;&gt;&lt;p&gt;SolarWinds is an Equal Employment Opportunity Employer. SolarWinds will consider all qualified applicants for employment without regard to race, color, religion, sex, age, national origin, sexual orientation, gender identity, marital status, disability, veteran status or any other characteristic protected by law.&lt;/p&gt;\n&lt;p&gt;All applications are treated in accordance with the SolarWinds Privacy Notice: &lt;a href=&quot;https://www.solarwinds.com/applicant-privacy-notice&quot; target=&quot;_blank&quot;&gt;https://www.solarwinds.com/applicant-privacy-notice&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;",
+  "departments": [
+    {
+      "id": 4038522005,
+      "name": "R&D",
+      "child_ids": [],
+      "parent_id": null
+    }
+  ],
+  "offices": [
+    {
+      "id": 4014341005,
+      "name": "Bangalore Office",
+      "location": null,
+      "child_ids": [],
+      "parent_id": null
+    }
+  ],
+  "ai_disclaimer": null,
+  "include_ai_disclaimer": null,
+  "ai_opt_out_request_url": null,
+  "compliance": null,
+  "demographic_questions": null,
+  "questions": [
+    {
+      "description": null,
+      "label": "First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "first_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Last Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "last_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Email",
+      "required": true,
+      "fields": [
+        {
+          "name": "email",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Phone",
+      "required": false,
+      "fields": [
+        {
+          "name": "phone",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Resume/CV",
+      "required": true,
+      "fields": [
+        {
+          "name": "resume",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "resume_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Cover Letter",
+      "required": false,
+      "fields": [
+        {
+          "name": "cover_letter",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "cover_letter_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Are you currently authorized/eligible to work in the location listed for this position?",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_9286287005",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Do you now or in the future require visa sponsorship to continue working in this location?",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_9286288005",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "<p>Please select all office locations you are open to working in.</p>",
+      "label": "Please specify your preferred location/s",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_9286289005[]",
+          "type": "multi_value_multi_select",
+          "values": [
+            {
+              "label": "Austin, Texas",
+              "value": 25152690005
+            },
+            {
+              "label": "Australia Remote",
+              "value": 25152691005
+            },
+            {
+              "label": "Bangalore, India",
+              "value": 25152692005
+            },
+            {
+              "label": "Belgium Remote",
+              "value": 25152693005
+            },
+            {
+              "label": "Berlin, Germany",
+              "value": 25152694005
+            },
+            {
+              "label": "Brno, Czech Republic",
+              "value": 25152695005
+            },
+            {
+              "label": "Canada Remote",
+              "value": 25152696005
+            },
+            {
+              "label": "Charlotte, North Carolina",
+              "value": 25152697005
+            },
+            {
+              "label": "Cork, Ireland",
+              "value": 25152698005
+            },
+            {
+              "label": "Dublin, Ireland",
+              "value": 25152699005
+            },
+            {
+              "label": "France Remote",
+              "value": 25152700005
+            },
+            {
+              "label": "Germany Remote",
+              "value": 25152701005
+            },
+            {
+              "label": "Ireland Remote",
+              "value": 25152702005
+            },
+            {
+              "label": "Italy Remote",
+              "value": 25152703005
+            },
+            {
+              "label": "Jacksonville, Florida",
+              "value": 25152704005
+            },
+            {
+              "label": "Krakow, Poland",
+              "value": 25152705005
+            },
+            {
+              "label": "London, UK",
+              "value": 25152706005
+            },
+            {
+              "label": "Manila, Philippines",
+              "value": 25152707005
+            },
+            {
+              "label": "Miami, Florida",
+              "value": 25152708005
+            },
+            {
+              "label": "Netanya, Israel",
+              "value": 25152709005
+            },
+            {
+              "label": "Ottawa, Ontario",
+              "value": 25152710005
+            },
+            {
+              "label": "Poland Remote",
+              "value": 25152711005
+            },
+            {
+              "label": "Reston, Virginia",
+              "value": 25152712005
+            },
+            {
+              "label": "Seoul, South Korea",
+              "value": 25152713005
+            },
+            {
+              "label": "Singapore",
+              "value": 25152714005
+            },
+            {
+              "label": "Spain Remote",
+              "value": 25152715005
+            },
+            {
+              "label": "Sweden Remote",
+              "value": 25152716005
+            },
+            {
+              "label": "Switzerland Remote",
+              "value": 25152717005
+            },
+            {
+              "label": "Sydney, Australia",
+              "value": 25152718005
+            },
+            {
+              "label": "Tokyo, Japan",
+              "value": 25152719005
+            },
+            {
+              "label": "Turkey Remote",
+              "value": 25152720005
+            },
+            {
+              "label": "UAE Remote",
+              "value": 25152721005
+            },
+            {
+              "label": "USA Remote",
+              "value": 25152722005
+            },
+            {
+              "label": "Mumbai, India",
+              "value": 25152723005
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Are you open for relocation?",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_9286290005",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "location_questions": []
+}
